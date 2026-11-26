@@ -1,0 +1,282 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<main class="d-flex align-items-center justify-content-center min-vh-100 bg-light fade-in">
+  <div class="upload-card text-center shadow-lg">
+    <h2 class="fw-bold mb-3">
+      <i class="fas fa-seedling text-success me-2"></i> Crop Image Prediction
+    </h2>
+    <p class="text-muted mb-4">
+      Upload a crop image to let our AI model analyze and predict its condition.
+    </p>
+
+    <form action="" method="post" enctype="multipart/form-data" id="uploadForm">
+      <!-- Uploaded Image Preview -->
+      <div class="uploaded_file_view" id="uploaded_view">
+        <span class="file_remove"><i class="fas fa-times-circle"></i></span>
+        <div class="file_info text-secondary small mt-2"></div>
+      </div>
+
+      <!-- Upload Panel -->
+      <div class="panel mt-4" id="upload_panel">
+        <div class="button_outer text-center" id="upload_box">
+          <button type="button" id="trigger_upload" class="btn_upload w-100">
+            <i class="fas fa-cloud-upload-alt me-2"></i> Upload Image
+          </button>
+          <input type="file" id="upload_file" name="doc" accept="image/*" hidden>
+          <div class="processing_bar"></div>
+        </div>
+      </div>
+
+      <!-- Predict Button -->
+      <button id="predict" type="submit" class="btn-analyze mt-4">
+        <i class="fas fa-brain me-2"></i> Analyze Image
+      </button>
+    </form>
+
+    <div class="error_msg mt-3 text-danger fw-semibold"></div>
+  </div>
+</main>
+
+<!-- STYLES -->
+<style>
+/* Smooth page fade */
+.fade-in {
+  animation: fadeInPage 0.8s ease forwards;
+  opacity: 0;
+  transform: translateY(15px);
+}
+@keyframes fadeInPage {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Centered Upload Card */
+.upload-card {
+  max-width: 480px;
+  width: 90%;
+  background: #ffffff;
+  border-radius: 25px;
+  padding: 2.5rem;
+  transition: all 0.4s ease;
+  transform-origin: center;
+}
+.upload-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Upload Box */
+.button_outer {
+  background: #fffef7;
+  border: 2px dashed #e3af00;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+.button_outer:hover {
+  background: #fff9e6;
+  border-color: #d89d00;
+}
+
+/* Upload Button */
+.btn_upload {
+  background: transparent;
+  border: none;
+  color: #444;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 2rem 0;
+  width: 100%;
+  transition: transform 0.2s ease;
+}
+.btn_upload:hover { transform: scale(1.02); }
+
+/* Upload progress pulse */
+.file_uploading {
+  animation: glowingBorder 1.5s infinite alternate;
+}
+@keyframes glowingBorder {
+  0% { box-shadow: 0 0 0 0 rgba(227, 175, 0, 0.4); }
+  100% { box-shadow: 0 0 20px 5px rgba(227, 175, 0, 0.3); }
+}
+
+/* Processing Bar */
+.processing_bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #ffd700, #ffb300, #ffeb3b);
+  height: 6px;
+  width: 0%;
+  transition: width 3s ease-in-out;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  background-size: 200% 100%;
+  animation: gradientMove 2s linear infinite;
+}
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+.file_uploading .processing_bar { width: 100%; }
+
+/* Image Preview Smooth Grow */
+.uploaded_file_view {
+  display: none;
+  margin-top: 1rem;
+  position: relative;
+}
+.uploaded_file_view.show {
+  display: block;
+  animation: fadeInImage 0.8s ease;
+}
+@keyframes fadeInImage {
+  0% { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.uploaded_file_view img {
+  max-width: 100%;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  margin-top: 10px;
+  object-fit: contain;
+}
+
+/* Remove Button */
+.file_remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: #dc3545;
+  background: #fff;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 3px 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease;
+}
+.file_remove:hover {
+  background: #ffe5e5;
+  transform: scale(1.1);
+}
+
+/* File Info */
+.file_info {
+  font-size: 0.9rem;
+  margin-top: 10px;
+}
+
+/* Analyze Button */
+.btn-analyze {
+  display: none;
+  background: linear-gradient(90deg, #ffb300, #ffce00, #ffd740);
+  border: none;
+  border-radius: 50px;
+  font-weight: 700;
+  color: #1b1d1f;
+  padding: 0.8rem 2.2rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+.btn-analyze:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 35px rgba(255, 193, 7, 0.6);
+  background-position: right center;
+}
+.btn-analyze::after {
+  content: '';
+  position: absolute;
+  left: -75%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: rgba(255,255,255,0.3);
+  transform: skewX(-25deg);
+  transition: left 0.6s ease;
+}
+.btn-analyze:hover::after {
+  left: 125%;
+}
+
+/* Subtle floating animation */
+.btn-analyze {
+  animation: floatPulse 2.5s ease-in-out infinite;
+}
+@keyframes floatPulse {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+</style>
+
+<!-- SCRIPT -->
+<script>
+  
+$(document).ready(function() {
+  const btnUpload = $("#upload_file");
+  const triggerBtn = $("#trigger_upload");
+  const btnOuter = $(".button_outer");
+  const predictBtn = $("#predict");
+  const uploadPanel = $("#upload_panel");
+
+  predictBtn.hide();
+
+  triggerBtn.on("click", function() {
+    btnUpload.trigger("click");
+  });
+
+  btnUpload.on("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const ext = file.name.split('.').pop().toLowerCase();
+    if ($.inArray(ext, ['gif','png','jpg','jpeg']) === -1) {
+      $(".error_msg").text("⚠️ Please upload a valid image file (jpg, png, jpeg).");
+      return;
+    }
+
+    $(".error_msg").text("");
+    btnOuter.addClass("file_uploading");
+    setTimeout(() => btnOuter.addClass("file_uploaded"), 800);
+
+    const uploadedFile = URL.createObjectURL(file);
+    const fileSize = (file.size / 1024).toFixed(2) + " KB";
+
+    setTimeout(() => {
+      $("#uploaded_view")
+        .html(`
+          <span class="file_remove"><i class='fas fa-times-circle'></i></span>
+          <img src='${uploadedFile}' alt='Uploaded Image'/>
+          <div class='file_info'>
+            <i class='fas fa-file-image me-2 text-warning'></i>${file.name} (${fileSize})
+          </div>
+        `)
+        .addClass("show");
+
+      uploadPanel.fadeOut(400);
+      predictBtn.fadeIn(600);
+      btnOuter.removeClass("file_uploading");
+    }, 1800);
+  });
+
+ 
+
+  $(document).on("click", ".file_remove", function() {
+    $("#uploaded_view").removeClass("show").find("img").remove();
+    btnOuter.removeClass("file_uploading file_uploaded");
+    predictBtn.fadeOut(400);
+    $(".file_info").remove();
+    uploadPanel.fadeIn(500);
+  });
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,279 @@
+{% extends "layout.html" %}
+{% block title %}Water Intelligence{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* ===== DASHBOARD WIDGET STYLE ===== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 14px;
+}
+
+.widget {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+}
+
+.widget-title {
+  font-size: 0.72rem;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.widget-value {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.chart-sm {
+  height: 120px;
+  position: relative;
+}
+
+.chart-xs {
+  height: 95px;
+  position: relative;
+}
+
+.flow-text {
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+
+canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+</style>
+
+<div class="container-fluid px-3">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0">💧 Water Intelligence</h6>
+    <small class="text-muted">Smart irrigation analytics</small>
+  </div>
+
+  <div class="dashboard-grid">
+
+    <!-- KPI: USED -->
+    <div class="widget" style="grid-column: span 3">
+      <div class="widget-title">Used Today</div>
+      <div class="widget-value" id="used">-- L</div>
+    </div>
+
+    <!-- KPI: SAVED -->
+    <div class="widget" style="grid-column: span 3">
+      <div class="widget-title">Water Saved</div>
+      <div class="widget-value text-success" id="saved">-- %</div>
+    </div>
+
+    <!-- KPI: EFF -->
+    <div class="widget" style="grid-column: span 3">
+      <div class="widget-title">Efficiency</div>
+      <div class="widget-value text-primary" id="eff">-- %</div>
+    </div>
+
+    <!-- TREND -->
+    <div class="widget" style="grid-column: span 6">
+      <div class="widget-title">Usage Trend</div>
+      <div class="chart-sm">
+        <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+
+    <!-- DONUT -->
+    <div class="widget" style="grid-column: span 3">
+      <div class="widget-title">Efficiency Status</div>
+      <div class="chart-xs">
+        <canvas id="donutChart"></canvas>
+      </div>
+    </div>
+
+    <!-- FLOW -->
+    <div class="widget" style="grid-column: span 3">
+      <div class="widget-title">Water Flow</div>
+      <div class="flow-text text-primary" id="supplied"></div>
+      <div class="flow-text text-success" id="absorbed"></div>
+      <div class="flow-text text-danger" id="wasted"></div>
+    </div>
+
+    <!-- BAR -->
+    <div class="widget" style="grid-column: span 6">
+      <div class="widget-title">Manual vs Auto</div>
+      <div class="chart-sm">
+        <canvas id="compareChart"></canvas>
+      </div>
+    </div>
+
+    <div class="widget" style="grid-column: span 6">
+        <div class="widget-title">Recent Irrigation</div>
+        <div id="history" class="small"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  fetch("/api/water-intelligence")
+  .then(res => res.json())
+  .then(d => {
+
+    document.getElementById("used").innerText =
+      d.summary.used_today + " L";
+    document.getElementById("saved").innerText =
+      d.summary.saved_percent + " %";
+    document.getElementById("eff").innerText =
+      d.summary.efficiency + " %";
+
+    document.getElementById("supplied").innerText =
+      "Supplied: " + d.flow.supplied + " L";
+    document.getElementById("absorbed").innerText =
+      "Absorbed: " + d.flow.absorbed + " L";
+    document.getElementById("wasted").innerText =
+      "Wasted: " + d.flow.wasted + " L";
+
+    renderCharts(d);
+  });
+
+  function renderCharts(d) {
+
+    new Chart(
+      document.getElementById("trendChart").getContext("2d"),
+      {
+        type: "line",
+        data: {
+          labels: d.trend.labels,
+          datasets: [{
+            data: d.trend.values,
+            borderColor: "#3b82f6",
+            backgroundColor: "rgba(59,130,246,0.12)",
+            fill: true,
+            tension: 0.45,
+            pointRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true }
+          }
+        }
+      }
+    );
+
+    new Chart(
+      document.getElementById("compareChart").getContext("2d"),
+      {
+        type: "bar",
+        data: {
+          labels: ["Manual", "Auto"],
+          datasets: [{
+            data: [d.comparison.manual, d.comparison.auto],
+            backgroundColor: ["#ef4444", "#22c55e"],
+            borderRadius: 8,
+            barThickness: 16
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      }
+    );
+
+    new Chart(
+      document.getElementById("donutChart").getContext("2d"),
+      {
+        type: "doughnut",
+        data: {
+          datasets: [{
+            data: [
+              d.summary.efficiency,
+              100 - d.summary.efficiency
+            ],
+            backgroundColor: ["#22c55e", "#e5e7eb"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "78%",
+          plugins: { legend: { display: false } }
+        }
+      }
+    );
+  }
+
+});
+
+
+fetch("/api/irrigation-history")
+.then(r => r.json())
+.then(rows => {
+  const box = document.getElementById("history");
+  box.innerHTML = "";
+
+  if (rows.length === 0) {
+    box.innerHTML = "<span class='text-muted'>No records</span>";
+    return;
+  }
+
+  rows.forEach(r => {
+    box.innerHTML += `
+      <div class="d-flex justify-content-between border-bottom py-1">
+        <span>${r.start_time}</span>
+        <span>${r.mode}</span>
+        <span>${r.duration_minutes} min</span>
+        <span>${r.water_used} L</span>
+      </div>
+    `;
+  });
+});
+
+
+
+function loadHistory() {
+  fetch("/api/irrigation-history")
+    .then(r => r.json())
+    .then(rows => {
+      const box = document.getElementById("history");
+      box.innerHTML = "";
+
+      if (!rows || rows.length === 0) {
+        box.innerHTML = "<span class='text-muted'>No records</span>";
+        return;
+      }
+
+      rows.forEach(r => {
+        box.innerHTML += `
+          <div class="row border-bottom py-1 small">
+            <div class="col-4">${r.start_time}</div>
+            <div class="col-2">${r.mode}</div>
+            <div class="col-3">${r.duration_minutes} min</div>
+            <div class="col-3">${r.water_used} L</div>
+          </div>
+        `;
+      });
+    });
+}
+
+loadHistory();
+setInterval(loadHistory, 15000);
+</script>
+
+{% endblock %}

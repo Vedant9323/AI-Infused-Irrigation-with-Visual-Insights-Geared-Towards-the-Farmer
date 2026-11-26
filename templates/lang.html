@@ -1,0 +1,365 @@
+<title>Crescera – Language </title>
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="lang-container">
+  <div class="lang-card">
+    <h1 class="title"><i class="fas fa-globe"></i> Select Your Preferred Language</h1>
+    <p class="subtitle">Choose the language for your personalized dashboard experience.</p>
+
+    <div class="lang-buttons">
+      <button class="lang-btn" data-lang="en">
+        <i class="fas fa-spell-check"></i>
+        <span>English</span>
+      </button>
+
+      <button class="lang-btn" data-lang="hi">
+        <i class="fas fa-praying-hands"></i>
+        <span>हिंदी</span>
+      </button>
+
+      <button class="lang-btn" data-lang="mr">
+        <i class="fas fa-om"></i>
+        <span>मराठी</span>
+      </button>
+    </div>
+
+    <p class="note">💫 Your experience unfolds — gracefully, in your own language ✨</p>
+  </div>
+</div>
+
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<script>
+/* ------------------ Cookie & Language Change ------------------ */
+function setCookie(name, value, days) {
+  const d = new Date();
+  d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${d.toUTCString()}; path=/`;
+}
+
+function getCookie(name) {
+  const re = new RegExp('(?:^|; )' + name.replace(/([.*+?^${}()|[\]\\])/g, '\\$1') + '=([^;]*)');
+  const m = document.cookie.match(re);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+function changeLang(lang) {
+  setCookie('googtrans', '/auto/' + lang, 30);
+  document.body.classList.add('fade-out');
+  setTimeout(() => window.location.reload(), 500);
+}
+
+/* ------------------ Initialize Buttons ------------------ */
+document.addEventListener('DOMContentLoaded', () => {
+  const btns = document.querySelectorAll('.lang-btn');
+  const cookie = getCookie('googtrans') || '/auto/en';
+  const activeLang = cookie.split('/').pop() || 'en';
+
+  btns.forEach(btn => {
+    const lang = btn.dataset.lang;
+    if (lang === activeLang) btn.classList.add('active');
+    btn.addEventListener('click', () => {
+      if (!btn.classList.contains('active')) changeLang(lang);
+    });
+  });
+
+  /* ------------------ Title/Subtitle Smooth Handling ------------------ */
+  const title = document.querySelector(".title");
+  const subtitle = document.querySelector(".subtitle");
+
+  // If language is English, show instantly
+  if (activeLang === "en") {
+    title.style.opacity = 1;
+    subtitle.style.opacity = 1;
+    return;
+  }
+
+  // For other languages, fade in after translation detected
+  title.style.opacity = 0;
+  subtitle.style.opacity = 0;
+
+  let checkCount = 0;
+  const checkTranslated = setInterval(() => {
+    const translated = document.querySelector(".title").innerText.trim() !== "Select Your Preferred Language";
+    if (translated || checkCount > 10) {
+      document.querySelectorAll(".title, .subtitle").forEach(el => el.classList.add("text-fade-in"));
+      clearInterval(checkTranslated);
+    }
+    checkCount++;
+  }, 200);
+});
+</script>
+
+<style>
+/* ---------------- Container ---------------- */
+.lang-container {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0D1117;
+  position: relative;
+  overflow: hidden;
+  padding: 60px 20px;
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+}
+
+/* ---------------- Animated Gold Light ---------------- */
+.lang-container::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(212,175,55,0.18), transparent 70%);
+  animation: glowPulse 10s ease-in-out infinite;
+  z-index: 0;
+  filter: blur(120px);
+  opacity: 0.9;
+}
+
+@keyframes glowPulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+/* ---------------- Card ---------------- */
+.lang-card {
+  position: relative;
+  z-index: 2;
+  background: rgba(25, 30, 40, 0.85);
+  backdrop-filter: blur(30px);
+  border-radius: 24px;
+  padding: 60px 50px;
+  max-width: 880px;
+  width: 90%;
+  text-align: center;
+  border: 1px solid rgba(255, 215, 0, 0.25);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.6);
+  animation: floatUp 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(40px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ---------------- Text ---------------- */
+.title {
+  font-size: 40px;
+  color: #D4AF37;
+  font-weight: 700;
+  margin-bottom: 12px;
+  opacity: 1;
+  letter-spacing: 1px;
+  transition: opacity 0.6s ease;
+}
+
+.subtitle {
+  color: #bfbfbf;
+  font-size: 17px;
+  margin-bottom: 45px;
+  letter-spacing: 0.3px;
+  transition: opacity 0.6s ease;
+}
+
+/* Smooth fade-in after translation */
+.text-fade-in {
+  animation: textAppear 0.8s ease forwards;
+}
+@keyframes textAppear {
+  from { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* ---------------- Buttons ---------------- */
+.lang-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.lang-btn {
+  background: linear-gradient(145deg, rgba(30, 35, 45, 0.95), rgba(20, 25, 35, 0.95));
+  border: 1px solid rgba(212,175,55,0.35);
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+  color: #e8e8e8;
+  padding: 22px 48px;
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 260px;
+  transition: all 0.35s ease;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.5px;
+  gap: 16px;
+  perspective: 1000px;
+}
+
+/* Hover Shine Effect */
+.lang-btn::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(120deg, rgba(212,175,55,0.6), rgba(255,255,255,0));
+  transition: left 0.7s ease;
+}
+.lang-btn:hover::before { left: 100%; }
+
+.lang-btn:hover {
+  transform: translateY(-6px) scale(1.05);
+  box-shadow: 0 14px 40px rgba(212,175,55,0.35);
+  background: linear-gradient(145deg, rgba(45, 50, 60, 0.95), rgba(25, 30, 40, 0.95));
+}
+
+/* ---------------- Icon Styling ---------------- */
+.lang-btn i {
+  font-size: 38px;
+  color: #D4AF37;
+  transition: all 0.4s ease;
+  filter: drop-shadow(0 0 6px rgba(212,175,55,0.25));
+  position: relative;
+}
+
+.lang-btn:hover i {
+  color: #FFD700;
+  transform: scale(1.25) rotate(-2deg);
+  filter: drop-shadow(0 0 12px rgba(255,215,0,0.5));
+}
+
+/* Active state */
+.lang-btn.active {
+  border: 2px solid #D4AF37;
+  color: #D4AF37;
+  background: linear-gradient(145deg, rgba(60, 65, 75, 1), rgba(25, 30, 40, 1));
+  box-shadow:
+    0 0 25px rgba(212,175,55,0.4),
+    0 0 50px rgba(212,175,55,0.25),
+    inset 0 0 15px rgba(212,175,55,0.25);
+  transform: scale(1.06);
+  animation: softPulse 3s ease-in-out infinite;
+}
+
+@keyframes softPulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(212,175,55,0.35); }
+  50% { box-shadow: 0 0 45px rgba(212,175,55,0.5); }
+}
+
+/* Note */
+.note {
+  margin-top: 45px;
+  color: #aaa;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+  opacity: 0.85;
+}
+
+/* Fade Out */
+body.fade-out {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .lang-card { padding: 40px 30px; }
+  .lang-btn { min-width: 220px; font-size: 18px; }
+  .lang-btn i { font-size: 30px; }
+}
+@media (max-width: 500px) {
+  .lang-btn { width: 100%; }
+}
+</style>
+
+<style>
+/* =====================================================
+   🌙 DARK MODE — LANGUAGE PAGE (THEME ALIGNMENT)
+===================================================== */
+
+/* Background harmony with dashboard dark */
+body.dark .lang-container {
+  background:
+    radial-gradient(
+      circle at 40% 35%,
+      rgba(227,175,0,0.14),
+      rgba(15,17,21,0.96) 70%
+    ),
+    #0f1115;
+}
+
+/* Card refinement */
+body.dark .lang-card {
+  background: rgba(23, 26, 31, 0.9);
+  border-color: rgba(227,175,0,0.35);
+  box-shadow:
+    0 30px 80px rgba(0,0,0,0.7),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+/* Title glow tuning */
+body.dark .title {
+  color: #f5c84c;
+  text-shadow:
+    0 0 18px rgba(227,175,0,0.45);
+}
+
+/* Subtitle readability */
+body.dark .subtitle {
+  color: #cfcfcf;
+}
+
+/* Language buttons — deeper premium contrast */
+body.dark .lang-btn {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 34, 40, 0.98),
+    rgba(18, 21, 26, 0.98)
+  );
+  border-color: rgba(227,175,0,0.4);
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* Hover refinement */
+body.dark .lang-btn:hover {
+  box-shadow:
+    0 18px 50px rgba(227,175,0,0.45);
+}
+
+/* Icon glow enhancement */
+body.dark .lang-btn i {
+  color: #f5c84c;
+  filter: drop-shadow(0 0 10px rgba(227,175,0,0.5));
+}
+
+/* Active language — controlled glow */
+body.dark .lang-btn.active {
+  background: linear-gradient(
+    145deg,
+    rgba(45, 50, 60, 1),
+    rgba(25, 30, 40, 1)
+  );
+  box-shadow:
+    0 0 35px rgba(227,175,0,0.5),
+    inset 0 0 18px rgba(227,175,0,0.25);
+}
+
+/* Footer note */
+body.dark .note {
+  color: #b5b5b5;
+}
+</style>
+
+{% endblock %}

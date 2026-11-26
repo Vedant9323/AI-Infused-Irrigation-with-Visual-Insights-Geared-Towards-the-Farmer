@@ -1,0 +1,273 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+
+
+<section class="project-overview-section">
+
+  <div class="overview-header">
+    <h2 class="fade-slide">Project Overview</h2>
+    <p class="subtitle fade-slide-delay">A glimpse into Crescera’s core components and objectives</p>
+  </div>
+
+  <div class="project-overview">
+    <div class="card">
+      <div class="icon"><i class="fas fa-brain"></i></div>
+      <h4>Domain</h4>
+      <p>AI - Machine Learning</p>
+    </div>
+
+    <div class="card">
+      <div class="icon"><i class="fas fa-database"></i></div>
+      <h4>Dataset Source</h4>
+      <p>Kaggle</p>
+    </div>
+
+    <div class="card">
+      <div class="icon"><i class="fas fa-chart-line"></i></div>
+      <h4>Algorithm</h4>
+      <p>CNN</p>
+    </div>
+
+    <div class="card">
+      <div class="icon"><i class="fas fa-code"></i></div>
+      <h4>Framework</h4>
+      <p>Flask</p>
+    </div>
+  </div>
+
+  <div class="info-cards">
+    <div class="info-card">
+      <h4><i class="fas fa-exclamation-circle"></i> Problem Statement</h4>
+      <p>Farmers often rely on traditional irrigation practices that are manually controlled or scheduled without real-time soil and weather awareness.</p>
+    </div>
+
+    <div class="info-card">
+      <h4><i class="fas fa-lightbulb"></i> Proposed Solution</h4>
+      <p>Crescera uses IoT sensors and AI-driven prediction to optimize irrigation timing and water flow, conserving resources and improving yield.</p>
+    </div>
+
+    <div class="info-card">
+      <h4><i class="fas fa-check-circle"></i> Conclusion</h4>
+      <p>Crescera provides a sustainable, intelligent irrigation solution, automating decisions and enhancing agricultural efficiency.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 🎨 Elegant Styling with Manrope Font + Smooth Gold Line Animation -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+/* === SECTION CONTAINER === */
+.project-overview-section {
+  background: var(--panel-bg);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  box-shadow: var(--shadow);
+  font-family: 'Manrope', sans-serif;
+  animation: fadeIn 0.7s ease-in-out;
+}
+
+/* === HEADER AREA === */
+.overview-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.overview-header h2 {
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  position: relative;
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  letter-spacing: 0.5px;
+  padding-bottom: 0.8rem;
+}
+
+/* ✨ Smooth Gold Line Animation (like Dashboard Overview) */
+.overview-header h2::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, #f5b93a, #ffb84c);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  animation: goldLineSmooth 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes goldLineSmooth {
+  0% {
+    width: 0;
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.05);
+  }
+  100% {
+    width: 110px;
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+.overview-header .subtitle {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  letter-spacing: 0.4px;
+  animation: fadeSlideUp 1s ease 0.2s forwards;
+}
+
+/* === FADE-SLIDE ANIMATION === */
+.fade-slide {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeSlideUp 0.9s ease forwards;
+}
+
+.fade-slide-delay {
+  opacity: 0;
+  transform: translateY(25px);
+  animation: fadeSlideUp 1s ease 0.2s forwards;
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* === PROJECT CARDS === */
+.project-overview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.8rem;
+}
+
+.project-overview .card {
+  width: 200px;
+  background: linear-gradient(160deg, #ffffff 0%, #f8f6f3 100%);
+  border-radius: 20px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+  padding: 1.6rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.project-overview .card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+}
+
+.project-overview .icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5b93a, #f9c85f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin: 0 auto 0.8rem auto;
+  box-shadow: 0 4px 10px rgba(245,185,58,0.4);
+}
+
+.project-overview .card h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.3rem;
+}
+
+.project-overview .card p {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #333;
+}
+
+/* === INFO CARDS === */
+.info-cards {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.8rem;
+}
+
+.info-card {
+  background: linear-gradient(145deg, #ffffff, #f8f6f3);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+}
+
+.info-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 5px;
+  width: 100%;
+  background: var(--accent);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+.info-card h4 {
+  font-size: 1.2rem;
+  color: var(--text-dark);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+
+.info-card h4 i {
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+
+.info-card p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+
+
+.overview-header .subtitle {
+  font-size: 1rem;
+  color: #7a7465;
+  font-weight: 500;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+
+</style>
+{% endblock %}

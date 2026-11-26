@@ -1,0 +1,163 @@
+<footer class="glass-footer">
+  <div class="footer-logo">
+    <i class="fas fa-seedling"></i>
+  </div>
+  <span class="footer-brand">Crescera — </span>
+  <span class="footer-guide">Mentored by <strong>Prof. M. U. Choudhari</strong></span>
+</footer>
+
+<style>
+  /* ✨ Refined Glassmorphism Footer */
+  .glass-footer {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+    font-family: "Poppins", sans-serif;
+    font-size: 0.85rem;
+    color: #ffffff;
+    z-index: 9999;
+    transition: all 0.3s ease;
+  }
+
+  .glass-footer:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateX(-50%) translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 🌱 Logo */
+  .footer-logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #00c853, #009688);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(0, 200, 83, 0.6);
+    transition: all 0.3s ease;
+  }
+
+  .footer-logo i {
+    color: #fff;
+    font-size: 0.85rem;
+  }
+
+  .footer-logo:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 16px rgba(0, 200, 83, 0.8);
+  }
+
+  /* 🌾 Brand Text — Softer Gold with White Blend  #CD2C58 */
+  .footer-brand {
+    font-weight: 700;
+    font-size: 0.9rem;
+    background: linear-gradient(90deg, #D91656, #D91656, #D91656);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.3px;
+    text-shadow: 0 0 5px rgba(255, 230, 160, 0.4);
+  }
+
+  /* 👩‍🏫 Guide Text — clear dark with subtle highlight */
+  .footer-guide {
+    font-size: 0.8rem;
+    color: #090040; /* Darker, readable “Mentored by” */
+    letter-spacing: 0.25px;
+    font-weight: 500;
+  }
+
+  .footer-guide strong {
+    background: linear-gradient(90deg, #D91656, #D91656);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 6px rgba(255, 240, 120, 0.4);
+    font-weight: 600;
+  }
+
+  /* 📱 Responsive */
+  @media (max-width: 600px) {
+    .glass-footer {
+      font-size: 0.75rem;
+      padding: 5px 14px;
+      gap: 6px;
+    }
+    .footer-logo {
+      width: 22px;
+      height: 22px;
+    }
+  }
+</style>
+
+
+<style>
+/* =====================================================
+   🌙 DARK MODE — GLASS FOOTER (SAFE OVERRIDES)
+===================================================== */
+
+body.dark .glass-footer {
+  background: rgba(15, 17, 21, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  color: #e6e6e6;
+}
+
+body.dark .glass-footer:hover {
+  background: rgba(20, 22, 27, 0.7);
+  box-shadow:
+    0 14px 45px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* 🌱 Logo — deeper emerald glow */
+body.dark .footer-logo {
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.75);
+}
+
+body.dark .footer-logo:hover {
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.95);
+}
+
+/* 🌾 Brand text — richer neon rose */
+body.dark .footer-brand {
+  background: linear-gradient(90deg, #f472b6, #fb7185);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 10px rgba(244, 114, 182, 0.45);
+}
+
+/* 👩‍🏫 Guide text — readable on dark */
+body.dark .footer-guide {
+  color: #cfcfcf;
+}
+
+/* Mentor name glow */
+body.dark .footer-guide strong {
+  background: linear-gradient(90deg, #f9a8d4, #f472b6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 12px rgba(249, 168, 212, 0.5);
+}
+</style>
+
+
+
+<!-- Font Awesome -->
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+/>

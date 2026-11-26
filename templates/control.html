@@ -1,0 +1,1577 @@
+
+<title>Crescera – Smart Control</title>
+
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+
+/* ================= ROOT SPACING SYSTEM ================= */
+:root {
+  --space-xl: 40px;
+  --space-lg: 28px;
+  --space-md: 20px;
+  --space-sm: 12px;
+}
+
+/* ================= BACKGROUND ================= */
+body {
+  background: linear-gradient(135deg, #eef2ff, #f8fafc);
+}
+
+/* MAIN CONTAINER SPACING */
+.container-fluid {
+  padding: 30px 40px;
+}
+
+/* ================= GLASS EFFECT ================= */
+.glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(18px);
+  border-radius: 22px;
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.5);
+}
+
+/* ================= GRID ================= */
+.control-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+/* ================= MODE SECTION ================= */
+.mode-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* MODE CARD */
+/* ================= MODE CARD ================= */
+
+/* ================= MODE CARD (ULTRA PREMIUM) ================= */
+.mode-card {
+  padding: 26px 24px;
+  border-radius: 18px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+
+  /* ultra rich dark surface */
+  background: linear-gradient(160deg, #0b1220, #020617);
+
+  border: 1px solid rgba(255,255,255,0.06);
+
+  color: #e5e7eb;
+
+  transition: all 0.3s ease;
+
+  /* layered shadow (key premium detail) */
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.6),
+    0 10px 25px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+/* subtle highlight line (luxury touch) */
+.mode-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.25),
+    transparent
+  );
+}
+
+/* soft ambient reflection */
+.mode-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    circle at 20% 15%,
+    rgba(255,255,255,0.05),
+    transparent 60%
+  );
+
+  pointer-events: none;
+}
+
+/* hover (smooth premium lift) */
+.mode-card:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(255,255,255,0.12);
+
+  box-shadow:
+    0 6px 15px rgba(0,0,0,0.7),
+    0 16px 35px rgba(0,0,0,0.8);
+}
+
+/* ================= ACTIVE ================= */
+.mode-card.active {
+  background: linear-gradient(160deg, #111827, #020617);
+
+  border: 1px solid #d4af37;
+
+  transform: translateY(-3px) scale(1.01);
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.9),
+    0 18px 45px rgba(0,0,0,0.9);
+}
+
+/* premium gold accent */
+.mode-card.active .title {
+  color: #facc15;
+}
+
+/* ultra refined gold bar */
+.mode-card.active .mode-content::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 25%;
+  bottom: 25%;
+  width: 2px;
+
+  background: linear-gradient(
+    180deg,
+    #d4af37,
+    #facc15
+  );
+
+  border-radius: 5px;
+}
+
+/* ================= TEXT ================= */
+.mode-card .title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: 0.3s;
+}
+
+.mode-card .desc {
+  font-size: 12.5px;
+  margin-top: 6px;
+  color: #9ca3af;
+}
+
+.mode-card.active .desc {
+  color: #d1d5db;
+}
+
+
+
+.mode-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* ================= STATUS CARD ================= */
+
+/* STATUS CARD */
+/* ================= STATUS CARD ================= */
+.status-card {
+  padding: 32px;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+
+  /* premium glass gradient */
+  background: linear-gradient(
+    160deg,
+    rgba(255,255,255,0.88),
+    rgba(210,235,240,0.78)
+  );
+
+  backdrop-filter: blur(18px);
+
+  border: 1px solid rgba(255,255,255,0.7);
+
+  /* soft premium shadow */
+  box-shadow:
+    0 10px 25px rgba(0,0,0,0.06),
+    0 25px 70px rgba(0,0,0,0.08);
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  transition: all 0.35s ease;
+}
+
+/* glow layer */
+.status-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    circle at 85% 100%,
+    rgba(120,220,220,0.35),
+    transparent 60%
+  );
+}
+
+/* top shine */
+.status-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  right: 25%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.9),
+    transparent
+  );
+}
+
+/* ================= HOVER ================= */
+.status-card:hover {
+  transform: translateY(-6px) scale(1.01);
+
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.12),
+    0 35px 90px rgba(0,0,0,0.12);
+}
+
+/* ================= TITLE ================= */
+.status-card h4 {
+  font-size: 19px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: 0.4px;
+}
+
+/* ================= ROWS ================= */
+.status-card p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin: 0;
+  padding: 6px 4px;
+
+  font-size: 16px;
+  color: #64748b;
+  font-weight: 500;
+
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+/* row hover */
+.status-card p:hover {
+  background: rgba(255,255,255,0.4);
+  transform: translateX(4px);
+}
+
+/* ================= VALUES ================= */
+.status-card b {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+
+  transition: 0.25s ease;
+}
+
+/* value hover */
+.status-card p:hover b {
+  transform: scale(1.06);
+}
+
+/* ================= DIVIDER ================= */
+.status-card p:last-child {
+  margin-top: 14px;
+  padding-top: 14px;
+
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+/* ================= WNI ================= */
+#wni {
+  font-size: 32px;
+  font-weight: 700;
+
+  background: linear-gradient(135deg, #10b981, #34d399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  letter-spacing: 1.2px;
+  transition: all 0.3s ease;
+}
+
+/* WNI hover glow */
+.status-card:hover #wni {
+  text-shadow:
+    0 0 8px rgba(16,185,129,0.35),
+    0 0 18px rgba(16,185,129,0.2);
+}
+
+
+
+
+
+
+
+
+/* ================= BUTTONS ================= */
+.btn-green {
+  background: linear-gradient(135deg, #22c55e, #166534);
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 14px;
+  margin-right: 12px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.btn-green:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(34,197,94,0.4);
+}
+
+/* RED BUTTON */
+.btn-red {
+  background: linear-gradient(135deg, #ef4444, #7f1d1d);
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 14px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.btn-red:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(239,68,68,0.4);
+}
+
+/* ================= SELECT ================= */
+select {
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: none;
+  background: #f1f5f9;
+  font-size: 14px;
+}
+
+/* ================= WNI ================= */
+#wni {
+  font-size: 28px;
+  font-weight: 800;
+  transition: 0.3s;
+}
+
+/* ================= SMOOTH TRANSITIONS ================= */
+#aiSection, #manualSection {
+  transition: all 0.3s ease;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+
+  .control-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sensor-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+/* Moisture */
+.sensor-card:nth-child(1) {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+}
+
+/* Temperature */
+.sensor-card:nth-child(2) {
+  background: linear-gradient(135deg, #fff7ed, #fed7aa);
+}
+
+/* Humidity */
+.sensor-card:nth-child(3) {
+  background: linear-gradient(135deg, #eff6ff, #bfdbfe);
+}
+
+
+
+/* ================= MAIN GRID ================= */
+.main-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+/* ================= CONTROL PANEL ================= */
+.control-panel {
+  padding: 24px;
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+
+  background: linear-gradient(
+    165deg,
+    rgba(255,255,255,0.75),
+    rgba(220,235,240,0.55)
+  );
+
+  backdrop-filter: blur(22px);
+
+  border: 1px solid rgba(255,255,255,0.6);
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.06),
+    0 20px 60px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.6);
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  transition: all 0.4s ease;
+}
+
+/* ambient light */
+.control-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    circle at 90% 110%,
+    rgba(120,220,220,0.25),
+    transparent 60%
+  );
+}
+
+/* luxury highlight line */
+.control-panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.9),
+    transparent
+  );
+}
+
+/* hover physics */
+.control-panel:hover {
+  transform: translateY(-6px) scale(1.01);
+
+  box-shadow:
+    0 15px 40px rgba(0,0,0,0.1),
+    0 35px 90px rgba(0,0,0,0.12);
+}
+
+/* headings */
+.control-panel h4 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #0f172a;
+}
+
+/* ================= SELECT ================= */
+select {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+
+  font-size: 13px;
+
+  box-shadow:
+    inset 0 1px 3px rgba(0,0,0,0.05),
+    0 2px 6px rgba(0,0,0,0.05);
+
+  transition: 0.3s;
+}
+
+select:hover {
+  transform: translateY(-1px);
+}
+
+/* ================= BUTTONS ================= */
+.btn-group {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-green,
+.btn-red {
+  border: none;
+  padding: 10px 16px;
+  border-radius: 12px;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  transition: all 0.3s ease;
+}
+
+/* green */
+.btn-green {
+  background: linear-gradient(135deg, #22c55e, #166534);
+  color: white;
+}
+
+.btn-green:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 30px rgba(34,197,94,0.35);
+}
+
+/* red */
+.btn-red {
+  background: linear-gradient(135deg, #ef4444, #7f1d1d);
+  color: white;
+}
+
+.btn-red:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 30px rgba(239,68,68,0.35);
+}
+
+/* ================= SENSOR PANEL ================= */
+.sensor-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+/* ================= SENSOR CARD ================= */
+.sensor-card {
+  padding: 20px;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+
+  background: linear-gradient(
+    165deg,
+    rgba(255,255,255,0.75),
+    rgba(230,240,245,0.55)
+  );
+
+  backdrop-filter: blur(16px);
+
+  border: 1px solid rgba(255,255,255,0.6);
+
+  text-align: center;
+
+  box-shadow:
+    0 6px 15px rgba(0,0,0,0.05),
+    0 15px 35px rgba(0,0,0,0.06),
+    inset 0 1px 0 rgba(255,255,255,0.5);
+
+  transition: all 0.35s ease;
+  height: 160px;
+  padding: 14px;
+}
+
+/* reflection */
+.sensor-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    circle at top,
+    rgba(255,255,255,0.4),
+    transparent 60%
+  );
+}
+
+/* hover */
+.sensor-card:hover {
+  transform: translateY(-8px) scale(1.02);
+
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.12),
+    0 40px 100px rgba(0,0,0,0.12);
+}
+
+/* value */
+.sensor-card h3 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 6px 0;
+
+  color: #0f172a;
+}
+
+/* label */
+.sensor-card p {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #334155;   /* darker, better contrast */
+  letter-spacing: 0.3px;
+}
+
+/* refined color tones */
+.sensor-card:nth-child(1){
+  background: linear-gradient(135deg,#ecfdf5,#bbf7d0);
+}
+.sensor-card:nth-child(2){
+  background: linear-gradient(135deg,#fff7ed,#fdba74);
+}
+.sensor-card:nth-child(3){
+  background: linear-gradient(135deg,#eff6ff,#93c5fd);
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px){
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sensor-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= SENSOR ICON ================= */
+/* ================= SENSOR ICON (NO BACKGROUND) ================= */
+.sensor-icon {
+  font-size: 24px;
+
+  margin-bottom: 6px;
+
+  display: block;
+
+  transition: 0.3s ease;
+
+  opacity: 0.85;
+}
+
+.sensor-card:hover .sensor-icon {
+  transform: translateY(-2px) scale(1.1);
+  opacity: 1;
+}
+
+.sensor-card:nth-child(1) .sensor-icon {
+  color: #16a34a; /* green */
+}
+
+.sensor-card:nth-child(2) .sensor-icon {
+  color: #ea580c; /* orange */
+}
+
+.sensor-card:nth-child(3) .sensor-icon {
+  color: #2563eb; /* blue */
+}
+
+
+
+
+/* toggle layout */
+
+/* ================= TOGGLE ROW ================= */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* center toggle + text */
+  gap: 14px;
+}
+
+/* ================= SWITCH ================= */
+.switch {
+  position: relative;
+  width: 66px;
+  height: 34px;
+}
+
+.switch input {
+  display: none;
+}
+
+/* TRACK (ULTRA PREMIUM GLASS) */
+.slider {
+  position: absolute;
+  inset: 0;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.6),
+    rgba(200,210,220,0.35)
+  );
+
+  backdrop-filter: blur(16px);
+
+  border: 1px solid rgba(255,255,255,0.6);
+
+  box-shadow:
+    inset 0 2px 6px rgba(0,0,0,0.08),
+    inset 0 -1px 0 rgba(255,255,255,0.6),
+    0 4px 12px rgba(0,0,0,0.08);
+
+  transition: all 0.4s ease;
+}
+
+/* KNOB (FLOATING ELEMENT) */
+.slider::before {
+  content: "";
+  position: absolute;
+
+  width: 28px;
+  height: 28px;
+
+  left: 3px;
+  top: 3px;
+
+  border-radius: 50%;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #e5e7eb
+  );
+
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.8);
+
+  transition: all 0.4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ON STATE TRACK */
+input:checked + .slider {
+  background: linear-gradient(
+    135deg,
+    #22c55e,
+    #16a34a
+  );
+
+  box-shadow:
+    0 0 10px rgba(34,197,94,0.4),
+    0 0 25px rgba(34,197,94,0.2),
+    inset 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* KNOB MOVE */
+input:checked + .slider::before {
+  transform: translateX(32px);
+
+  box-shadow:
+    0 6px 14px rgba(0,0,0,0.25),
+    0 0 10px rgba(255,255,255,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+/* ================= HOVER EFFECT ================= */
+.switch:hover .slider {
+  transform: scale(1.02);
+}
+
+/* ================= STATUS TEXT ================= */
+.status-text {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+
+  color: #475569;
+
+  transition: all 0.3s ease;
+}
+
+/* ON TEXT */
+input:checked ~ .status-text {
+  color: #16a34a;
+
+  text-shadow:
+    0 0 6px rgba(34,197,94,0.4);
+}
+
+.pump-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;   /* horizontal center */
+  justify-content: center; /* vertical center */
+  text-align: center;
+
+  height: 100%; /* important if card has height */
+}
+
+.pump-control h4 {
+  text-align: center;
+}
+
+
+/* ================= CROP CHIPS ================= */
+/* ================= CROP CHIPS (ULTRA PREMIUM) ================= */
+.crop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* CHIP */
+.chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.7),
+    rgba(230,240,245,0.5)
+  );
+
+  backdrop-filter: blur(10px);
+
+  border: 1px solid rgba(255,255,255,0.6);
+
+  cursor: pointer;
+
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.05),
+    inset 0 1px 0 rgba(255,255,255,0.6);
+
+  transition: all 0.25s ease;
+}
+
+/* HOVER */
+.chip:hover {
+  transform: translateY(-2px) scale(1.03);
+
+  box-shadow:
+    0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* ACTIVE (SELECTED) */
+.chip.active {
+  background: linear-gradient(135deg, #3b82f6, #9333ea);
+  color: white;
+
+  border: none;
+
+  box-shadow:
+    0 12px 30px rgba(59,130,246,0.35),
+    0 0 15px rgba(147,51,234,0.2);
+}
+
+/* CLICK EFFECT */
+.chip:active {
+  transform: scale(0.95);
+}
+
+
+
+
+</style>
+
+
+<!----------- DARK MODE------------ -->
+<style>
+
+/* ================= DARK MODE ================= */
+body.dark {
+  background: linear-gradient(135deg, #020617, #0f172a);
+  color: #e2e8f0;
+}
+
+/* glass cards */
+body.dark .glass,
+body.dark .control-panel,
+body.dark .status-card,
+body.dark .sensor-card {
+  background: linear-gradient(
+    165deg,
+    rgba(15,23,42,0.75),
+    rgba(2,6,23,0.85)
+  );
+
+  border: 1px solid rgba(255,255,255,0.08);
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* headings */
+body.dark h4 {
+  color: #f1f5f9;
+}
+
+/* text */
+body.dark p,
+body.dark .status-text {
+  color: #94a3b8;
+}
+
+/* values */
+body.dark b {
+  color: #f8fafc;
+}
+
+/* ================= MODE CARD (already dark but refine) */
+body.dark .mode-card {
+  background: linear-gradient(160deg, #020617, #000000);
+}
+
+/* ================= SENSOR COLORS (dark adjusted) */
+body.dark .sensor-card:nth-child(1){
+  background: linear-gradient(135deg,#022c22,#065f46);
+}
+
+body.dark .sensor-card:nth-child(2){
+  background: linear-gradient(135deg,#431407,#9a3412);
+}
+
+body.dark .sensor-card:nth-child(3){
+  background: linear-gradient(135deg,#1e3a8a,#1d4ed8);
+}
+
+/* sensor text */
+body.dark .sensor-card h3 {
+  color: #f8fafc;
+}
+
+body.dark .sensor-card p {
+  color: #cbd5f5;
+}
+
+/* icons */
+body.dark .sensor-icon {
+  opacity: 0.9;
+}
+
+/* ================= CHIPS ================= */
+body.dark .chip {
+  background: rgba(255,255,255,0.05);
+  color: #cbd5f5;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+body.dark .chip:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+body.dark .chip.active {
+  background: linear-gradient(135deg, #3b82f6, #9333ea);
+  color: white;
+}
+
+/* ================= TOGGLE ================= */
+body.dark .slider {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+body.dark input:checked + .slider {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+/* ================= SELECT ================= */
+body.dark select {
+  background: rgba(255,255,255,0.08);
+  color: #e2e8f0;
+}
+
+/* ================= STATUS CARD SPECIAL ================= */
+body.dark #wni {
+  background: linear-gradient(135deg, #34d399, #10b981);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ================= HOVER ENHANCEMENT ================= */
+body.dark .sensor-card:hover,
+body.dark .control-panel:hover,
+body.dark .status-card:hover {
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.8),
+    0 40px 100px rgba(0,0,0,0.9);
+}
+
+
+/* watering status */
+#wateringStatus {
+  font-weight: 600;
+  transition: 0.3s ease;
+}
+
+.watering-on {
+  color: #16a34a;
+}
+
+.watering-off {
+  color: #ef4444;
+}
+
+
+
+
+/* ================= VOICE CARD ================= */
+/* ================= VOICE BAR CARD ================= */
+/* ================= PREMIUM VOICE BAR ================= */
+.voice-bar-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 30px;
+  padding: 16px 18px;
+  border-radius: 20px;
+
+  background: linear-gradient(145deg, #ffffff, #eef2f7);
+
+  border: 1px solid rgba(0,0,0,0.04);
+
+  box-shadow:
+    0 8px 24px rgba(0,0,0,0.12),
+    0 2px 6px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+
+  cursor: pointer;
+  transition: all 0.35s ease;
+}
+
+/* ✨ hover refinement */
+.voice-bar-card:hover {
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 16px 40px rgba(0,0,0,0.18),
+    0 4px 10px rgba(0,0,0,0.12);
+}
+
+/* LEFT MIC */
+.voice-left {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,0.9),
+    0 3px 8px rgba(0,0,0,0.15);
+
+  transition: 0.3s;
+}
+
+/* press effect */
+.voice-bar-card:active .voice-left {
+  transform: scale(0.95);
+}
+
+.mic {
+  font-size: 18px;
+}
+
+/* TEXT SIDE */
+.voice-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: 0.3px;
+}
+
+.voice-text {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+/* LISTENING STATE */
+.voice-bar-card.listening {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+
+  box-shadow:
+    0 10px 30px rgba(34,197,94,0.25),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.voice-bar-card.listening .voice-text {
+  color: #166534;
+  font-weight: 500;
+}
+
+.mode-section {
+  gap: 22px;
+}
+</style>
+
+<div class="container-fluid mt-3">
+
+  <!-- TOP GRID -->
+  <div class="control-grid">
+
+    <!-- MODE SECTION -->
+    <div class="mode-section">
+
+      <div class="mode-card" id="aiCard" onclick="setMode('AI')">
+        <div class="mode-content">
+          <div class="title">🤖 AI MODE</div>
+          <div class="desc">Auto irrigation (WNI)</div>
+        </div>
+      </div>
+
+      <div class="mode-card" id="manualCard" onclick="setMode('MANUAL')">
+        <div class="mode-content">
+          <div class="title">🖐️ MANUAL MODE</div>
+          <div class="desc">Direct pump control</div>
+        </div>
+      </div>
+
+      <div class="voice-bar-card" id="voiceBtn">
+        
+        <div class="voice-left">
+          <span class="mic">🎤</span>
+        </div>
+
+        <div class="voice-right">
+          <div class="voice-title">Voice Command</div>
+          <div class="voice-text" id="voiceText">Tap to speak...</div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- STATUS -->
+    <div class="status-card glass">
+      <h4>System Status</h4>
+      <p>Mode: <b id="modeText">--</b></p>
+      <p>Crop: <b id="cropText">--</b></p>
+      <p>Watering: <b id="wateringStatus">Loading...</b></p> 
+      <p>WNI: <b id="wni">--</b></p>
+    </div>
+
+  </div> <!-- ✅ GRID CLOSED HERE -->
+
+
+
+    <!-- NEW MAIN GRID -->
+    <div class="main-grid">
+
+      <!-- LEFT: CONTROL -->
+      <div class="control-panel">
+
+        <!-- CROP -->
+        <div id="aiSection">
+          <h4>🌾 Crop</h4>
+          <div class="crop-chips">
+
+            <div class="chip" data-crop="wheat" onclick="selectCrop('wheat', this)">🌾 Wheat</div>
+            <div class="chip" data-crop="rice" onclick="selectCrop('rice', this)">🌱 Rice</div>
+            <div class="chip" data-crop="cotton" onclick="selectCrop('cotton', this)">☁ Cotton</div>
+            <div class="chip" data-crop="maize" onclick="selectCrop('maize', this)">🌽 Maize</div>
+            <div class="chip" data-crop="sugarcane" onclick="selectCrop('sugarcane', this)">🎋 Sugarcane</div>
+            
+            
+
+          </div>
+        </div>
+
+        <!-- PUMP -->
+        <div id="manualSection">
+          <h4>🚰 Pump</h4>
+          <div class="toggle-row">
+            <label class="switch">
+              <input type="checkbox" id="pumpToggle" onchange="togglePump(this.checked)">
+              <span class="slider"></span>
+            </label>
+
+            <span id="pumpStatus" class="status-text">OFF</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: SENSORS -->
+      <div class="sensor-panel">
+
+        <div class="sensor-card">
+          <div class="sensor-icon">🌱</div>
+          <h3 id="moisture">--%</h3>
+          <p>Moisture</p>
+        </div>
+
+        <div class="sensor-card">
+          <div class="sensor-icon">🌡</div>
+          <h3 id="temp">--°C</h3>
+          <p>Temperature</p>
+        </div>
+
+        <div class="sensor-card">
+          <div class="sensor-icon">💧</div>
+          <h3 id="humidity">--%</h3>
+          <p>Humidity</p>
+        </div>
+
+      </div>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+let currentMode = localStorage.getItem("mode") || "MANUAL";
+let savedCrop = localStorage.getItem("crop");
+
+let recognition;
+let isListening = false;
+
+
+// Apply saved crop
+if(savedCrop){
+  fetch('/set_crop',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({crop: savedCrop})
+  });
+
+  // also update dropdown if exists
+  if(savedCrop){
+    document.querySelectorAll(".chip").forEach(c => {
+      if(c.dataset.crop === savedCrop){
+        c.classList.add("active");
+      }
+    });
+  }
+}
+
+
+// Save mode
+function setMode(mode){
+  localStorage.setItem("mode", mode);   // 🔥 save
+
+  fetch('/set_mode',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({mode})
+  }).then(()=>updateUI(mode));
+}
+
+function setCrop(crop){
+  localStorage.setItem("crop", crop);   // 🔥 save
+
+  fetch('/set_crop',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({crop})
+  });
+}
+function pump(state){
+  fetch('/pump_control',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({pump:state})
+  });
+}
+
+
+
+function updateWNIColor(value){
+  const wniEl = document.getElementById("wni");
+
+  if(value < 0.4){
+    wniEl.style.color = "#16a34a"; // green
+  } else if(value < 0.7){
+    wniEl.style.color = "#f59e0b"; // orange
+  } else {
+    wniEl.style.color = "#ef4444"; // red
+  }
+}
+
+
+
+
+function updateUI(mode){
+  document.getElementById("modeText").innerText = mode;
+
+  document.getElementById("aiSection").style.display =
+    mode === "AI" ? "block" : "none";
+
+  document.getElementById("manualSection").style.display =
+    mode === "MANUAL" ? "block" : "none";
+
+  document.getElementById("aiCard").classList.toggle("active", mode==="AI");
+  document.getElementById("manualCard").classList.toggle("active", mode==="MANUAL");
+}
+
+
+function refresh(){
+  fetch('/api/sensors')
+  .then(res=>res.json())
+  .then(data=>{
+
+    // 🔹 SENSOR VALUES
+    document.getElementById("moisture").innerText = data.moisture + "%";
+    document.getElementById("temp").innerText = data.temp + "°C";
+    document.getElementById("humidity").innerText = data.humidity + "%";
+
+    // 🔹 CROP
+    document.getElementById("cropText").innerText = data.crop || "--";
+
+    if(data.crop){
+      document.querySelectorAll(".chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.crop === data.crop);
+      });
+    }
+
+    // 🔹 WNI
+    if(data.wni !== null){
+      document.getElementById("wni").innerText = data.wni;
+      updateWNIColor(data.wni);
+    }
+
+    // 🔹 MODE UI
+    updateUI(data.mode);
+
+    const wateringEl = document.getElementById("wateringStatus");
+
+    // ================= AI MODE =================
+    if(data.mode === "AI"){
+
+      if(data.wni !== null && data.crop){
+
+        const threshold = data.threshold;   // ✅ FIXED (NO HARDCODE)
+
+        if(data.wni > threshold){
+          wateringEl.innerText = "💧 Watering Started";
+          wateringEl.className = "watering-on";
+        } else {
+          wateringEl.innerText = "🌿 Not Needed";
+          wateringEl.className = "watering-off";
+        }
+
+      } else {
+        wateringEl.innerText = "--";
+      }
+
+    }
+
+    // ================= MANUAL MODE =================
+    else {
+
+      if(data.pump === 1){
+        wateringEl.innerText = "💧 Watering Started";
+        wateringEl.className = "watering-on";
+      } else if(data.pump === 0){
+        wateringEl.innerText = "⛔ Watering Stopped";
+        wateringEl.className = "watering-off";
+      } else {
+        wateringEl.innerText = "--";
+      }
+
+    }
+
+    // 🔹 PUMP TOGGLE SYNC
+    const toggle = document.getElementById("pumpToggle");
+    const status = document.getElementById("pumpStatus");
+
+    if(data.mode === "MANUAL"){
+      if(data.pump === 1){
+        toggle.checked = true;
+        status.innerText = "ON";
+      } else if(data.pump === 0){
+        toggle.checked = false;
+        status.innerText = "OFF";
+      }
+    }
+
+  });
+}
+
+// 🔁 AUTO REFRESH
+refresh();
+setInterval(refresh, 3000);
+
+
+
+
+
+function togglePump(state) {
+  pump(state ? 1 : 0);
+
+  const status = document.getElementById("pumpStatus");
+  status.innerText = state ? "ON" : "OFF";
+}
+
+
+
+function selectCrop(crop, el){
+  setCrop(crop);
+
+  // remove previous active
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+
+  // set current active
+  el.classList.add("active");
+}
+
+
+
+function setMode(mode){
+  fetch('/set_mode', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: mode })
+  })
+  .then(() => {
+    console.log("Mode changed to", mode);
+  });
+}
+
+
+
+const voiceBtn = document.getElementById("voiceBtn");
+const voiceText = document.getElementById("voiceText");
+
+voiceBtn.addEventListener("click", () => {
+
+  // ❌ If already listening → STOP
+  if(isListening){
+    recognition.stop();
+    isListening = false;
+
+    voiceBtn.classList.remove("listening");
+    voiceText.innerText = "Stopped";
+
+    return;
+  }
+
+  // ✅ Start listening
+  if (!("webkitSpeechRecognition" in window)) {
+    alert("Use Chrome for voice control");
+    return;
+  }
+
+  recognition = new webkitSpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  isListening = true;
+
+  voiceBtn.classList.add("listening");
+  voiceText.innerText = "Listening...";
+
+  recognition.start();
+
+  recognition.onresult = (e) => {
+    const cmd = e.results[0][0].transcript.toLowerCase();
+
+    voiceText.innerText = `"${cmd}"`;
+
+    const mode = document.getElementById("modeText").innerText;
+
+    // 🔥 MODE SWITCH
+    if(cmd.includes("switch to ai")){
+      setMode("AI");
+      voiceText.innerText = "Switched to AI Mode";
+    }
+
+    else if(cmd.includes("switch to manual")){
+      setMode("MANUAL");
+      voiceText.innerText = "Switched to Manual Mode";
+    }
+
+    // 🟢 MANUAL MODE
+    else if(mode === "MANUAL"){
+
+      if(cmd.includes("pump on")){
+        pump(1);
+        voiceText.innerText = "Pump ON";
+      }
+      else if(cmd.includes("pump off")){
+        pump(0);
+        voiceText.innerText = "Pump OFF";
+      }
+      else{
+        voiceText.innerText = "Say 'pump on/off'";
+      }
+    }
+
+    // 🔵 AI MODE
+    else if(mode === "AI"){
+
+      if(cmd.includes("wheat")){
+        selectCrop("wheat", document.querySelector('[data-crop="wheat"]'));
+        voiceText.innerText = "Wheat selected";
+      }
+      else if(cmd.includes("rice")){
+        selectCrop("rice", document.querySelector('[data-crop="rice"]'));
+        voiceText.innerText = "Rice selected";
+      }
+      else if(cmd.includes("cotton")){
+        selectCrop("cotton", document.querySelector('[data-crop="cotton"]'));
+        voiceText.innerText = "Cotton selected";
+      }
+      else if(cmd.includes("sugarcane")){
+        selectCrop("sugarcane", document.querySelector('[data-crop="sugarcane"]'));
+        voiceText.innerText = "Sugarcane selected";
+      }
+      else if(cmd.includes("maize")){
+        selectCrop("maize", document.querySelector('[data-crop="maize"]'));
+        voiceText.innerText = "Maize selected";
+      }
+      else{
+        voiceText.innerText = "Say crop name";
+      }
+    }
+  };
+
+  // 🔴 When recognition stops automatically
+  recognition.onend = () => {
+    isListening = false;
+    voiceBtn.classList.remove("listening");
+
+    // Only reset text if nothing meaningful happened
+    if(voiceText.innerText === "Listening..."){
+      voiceText.innerText = "Tap to speak...";
+    }
+  };
+
+});
+
+
+
+
+</script>
+
+{% endblock %}

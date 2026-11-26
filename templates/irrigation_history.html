@@ -1,0 +1,1638 @@
+<title>Crescera – Irrigation Analytics</title>
+
+{% extends "layout.html" %}
+
+{% block content %}
+
+{% set current_moisture = current_moisture | default("--") %}
+{% set pump_status = pump_status | default("OFF") %}
+{% set last_irrigation = last_irrigation | default("—") %}
+{% set last_mode = last_mode | default(current_mode) %}
+{% set runtime_today = runtime_today | default("—") %}
+{% set ai_insight = ai_insight | default(None) %}
+
+
+<style>
+
+.main-content {
+  max-width: none;
+  margin: 0;
+  padding: 0 2.5rem 2.5rem;
+}
+
+/* ================= DASHBOARD GRID ================= */
+
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5rem;
+  max-width: 1250px;
+  margin-top: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+
+
+/* KPI Cards */
+
+
+.kpi-card {
+  position: relative;
+  height: 160px;
+  padding: 1.9rem 2rem;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+  gap: 0.5rem;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 20px 45px rgba(0,0,0,0.25),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+  transition: all 0.35s cubic-bezier(.4,0,.2,1);
+}
+
+/* Accent vertical strip */
+.kpi-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12%;
+  width: 5px;
+  height: 76%;
+  border-radius: 8px;
+  opacity: 0.9;
+}
+
+/* Hover effect */
+.kpi-card:hover {
+  transform: translateY(-8px) scale(1.01);
+  box-shadow:
+    0 35px 80px rgba(0,0,0,0.45);
+}
+
+/* KPI title */
+.kpi-card h5 {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin: 0;
+  opacity: 0.75;
+  margin-bottom: 0.4rem;
+}
+
+/* KPI value */
+.kpi-card h2 {
+  font-size: 3.6rem;
+  font-weight: 900;
+  line-height: 1;
+  margin: 0;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum";
+}
+.kpi-purple {
+  background: linear-gradient(145deg, #0B0F14, #161B22);
+  color: #F8FAFC;
+}
+
+.kpi-purple::after {
+  background: linear-gradient(180deg, #9CA3AF, #E5E7EB);
+}
+
+.kpi-purple h5 { color: #9CA3AF; }
+.kpi-purple h2 { color: #F8FAFC; }
+
+.kpi-blue {
+  background: linear-gradient(145deg, #F4F0E4, #E9E3D2);
+  color: #0F172A;
+}
+
+.kpi-blue::after {
+  background: linear-gradient(180deg, #44A194, #2F766E);
+}
+
+.kpi-blue h5 { color: #475569; }
+.kpi-blue h2 { color: #0F172A; }
+
+.kpi-green {
+  background: linear-gradient(145deg, #022C22, #064E3B);
+  color: #ECFDF5;
+}
+
+.kpi-green::after {
+  background: linear-gradient(180deg, #F5D47A, #C8A951);
+}
+
+.kpi-green h5 { color: #F5D47A; }
+.kpi-green h2 { color: #ECFDF5; }
+
+
+/* ================= LOWER GRID ================= */
+
+.lower-grid {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: 1.8rem;
+}
+.lower-grid > div {
+  min-height: 320px;
+}
+
+/* Activity Card */
+.activity-card {
+  background: linear-gradient(
+    180deg,
+    #fafafa 0%,
+    #f1f5f9 55%,
+    #e5e7eb 100%
+  );
+  border-radius: 28px;
+  padding: 2.2rem 2.4rem;
+  position: relative;
+  box-shadow:
+    0 18px 40px rgba(0,0,0,0.08);
+}
+.activity-card {
+  color: #020617; /* slate-950 */
+}
+
+.activity-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    inset 0 -1px 0 rgba(0,0,0,0.04);
+}
+
+.activity-card h4 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  color: #020617;
+}
+
+.activity-card p {
+  font-size: 0.82rem;
+  margin-bottom: 1.6rem;
+  color: #475569;
+  font-weight: 500;
+  opacity: 1;
+}
+
+.activity-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem 1.2rem;
+  margin-bottom: 1.4rem;
+}
+
+.activity-summary div {
+  background: #e5e7eb; /* solid, no transparency */
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  position: relative;
+}
+
+.activity-summary div::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: -0.45rem;
+  height: 1px;
+  background: rgba(15,23,42,0.06);
+}
+
+.activity-summary div:nth-last-child(-n+2)::after {
+  display: none;
+}
+
+.activity-summary .label {
+  color:#475569; /* slate-600 */
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  flex: 1;
+
+}
+
+.activity-summary .value {
+  color: #020617; /* slate-950 */
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-insight {
+  grid-column: 1 / -1;
+  margin-top: 0.4rem;
+  color: #334155;      /* slate-700 */
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  opacity: 1;
+  font-weight: 500;
+}
+.activity-insight {
+  background: linear-gradient(
+    180deg,
+    #e8eef5 0%,
+    #e2e8f0 100%
+  );
+  border-left: 3px solid #60a5fa;
+}
+
+
+.activity-card * {
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .activity-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.activity-card {
+  transition: 
+    transform 0.45s cubic-bezier(.22,.61,.36,1),
+    box-shadow 0.45s ease,
+    background-position 0.6s ease;
+}
+
+.activity-card:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 28px 70px rgba(15,23,42,0.12);
+}
+
+.activity-summary div {
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.activity-summary div:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(
+    180deg,
+    #f8fafc,
+    #eef2f7
+  );
+  box-shadow:
+    0 10px 26px rgba(15,23,42,0.10);
+}
+
+.activity-insight {
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-left-width 0.25s ease;
+}
+
+.activity-insight:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 20px rgba(96,165,250,0.25);
+  border-left-width: 5px;
+}
+
+.activity-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,0.25),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.activity-card:hover::before {
+  opacity: 1;
+}
+
+.mode-row {
+  transition: transform 0.25s ease;
+}
+
+.mode-row:hover {
+  transform: translateX(4px);
+}
+
+.mode-row:hover .fill {
+  filter: brightness(1.1);
+}
+
+/* Side Info */
+.info-card {
+  position: relative;
+  overflow: hidden;
+
+  background:
+    /* 🔵 TOP-LEFT cool pearl glow */
+    radial-gradient(
+      260px 260px at 0% 0%,
+      rgba(56,189,248,0.22),
+      rgba(56,189,248,0.12) 35%,
+      transparent 90%
+    ),
+
+    /* 🟢 BOTTOM-RIGHT teal intelligence glow */
+    radial-gradient(
+      300px 300px at 100% 100%,
+      rgba(68,161,148,0.28),
+      rgba(68,161,148,0.14) 45%,
+      transparent 75%
+    ),
+
+    /* 🧈 BASE pearl surface */
+    linear-gradient(
+      180deg,
+      #F6F3EC 0%,
+      #F2EFE7 100%
+    );
+
+  border-radius: 34px;
+
+  box-shadow:
+    0 28px 60px rgba(15,23,42,0.12),
+    inset 0 1px 0 rgba(255,255,255,0.85);
+}
+
+.info-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+
+    box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+.info-card h4 {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #0F172A; ;
+  margin-bottom: 2.4rem;
+}
+
+.info-card h4::after {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 3px;
+  margin: 10px auto 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #38BDF8, #22D3EE);
+}
+
+.info-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-top: 4rem;
+}
+
+
+
+
+.info-card li {
+  display: grid;
+  grid-template-columns: 150px auto;
+  column-gap: 10px;
+  align-items: center;
+
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.info-card li strong {
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #334155;   /* slate-500 */
+}
+
+
+
+
+.info-card h4 {
+  margin: 0 0 2.2rem 0;
+  margin-top: 2rem;
+  padding: 0;
+
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+
+  color: #020617;
+}
+
+.info-card li:first-child span {
+  position: relative;
+  display: inline-block; /* 🔑 important */
+}
+
+.info-card li {
+  display: grid;
+  grid-template-columns: 160px auto;
+  align-items: center;
+}
+
+.info-card li span {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #020617; /* slate-950 */
+}
+
+/* VALUE BASE */
+.info-card li span {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #020617;
+}
+
+
+
+
+
+
+.info-card li:not(:last-child) {
+  margin-bottom: 0rem;
+}
+
+.info-card li:not(:last-child)::after {
+  content: "";
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-top: 12px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(15,23,42,0.08),
+    transparent
+  );
+}
+
+/* MODE (AI / MANUAL) */
+.info-card li:nth-child(1) span {
+  color: #3730A3;
+  font-weight: 700;
+  
+  padding-bottom: 2px;
+}
+
+/* CROP */
+.info-card li:nth-child(2) span {
+  color: #0369A1;
+  font-weight: 700;
+}
+
+/* SOIL */
+.info-card li:last-child span {
+  color: #075985;
+  font-weight: 700;
+}
+
+.info-card {
+  transition:
+    transform 0.45s cubic-bezier(.22,.61,.36,1),
+    box-shadow 0.45s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 34px 80px rgba(15,23,42,0.14),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.info-card li {
+  transition:
+    transform 0.3s ease,
+    background-color 0.3s ease;
+  padding: 0.4rem 0;
+  border-radius: 10px;
+}
+
+.info-card li:hover {
+  transform: translateX(6px);
+  background: rgba(15,23,42,0.03);
+}
+
+.info-card li span {
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.info-card li:hover span {
+  transform: translateX(2px);
+}
+
+.info-card li:nth-child(1):hover span { color: #4f46e5; } /* AI */
+.info-card li:nth-child(2):hover span { color: #0284c7; } /* Crop */
+.info-card li:nth-child(3):hover span { color: #b91c1c; } /* Pump */
+.info-card li:nth-child(4):hover span { color: #0369a1; } /* Moisture */
+
+
+
+.info-card li::after {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.info-card li:hover::after {
+  opacity: 0.6;
+  transform: scaleX(0.9);
+}
+
+.info-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 120% at 0% 0%,
+    rgba(255,255,255,0.35),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.info-card:hover::before {
+  opacity: 1;
+}
+
+/* PUMP */
+.badge-off {
+  color: #991B1B;
+  font-weight: 700;
+}
+.badge-on {
+  color: #166534;
+  font-weight: 700;
+}
+
+
+/* ================= TABLE ================= */
+
+.history-card {
+  margin-top: 2.5rem;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 2rem;
+  box-shadow: 0 20px 45px rgba(0,0,0,0.06);
+}
+
+.history-card h4 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.history-card th {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  font-weight: 700;
+  padding-bottom: 0.8rem;
+}
+
+.history-card td {
+  padding: 0.6rem 0;
+  border-bottom: none;
+  font-size: 0.9rem;
+  color: #020617; /* slate-950 */
+  font-weight: 500;
+}
+
+.history-card table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 14px;
+}
+
+.history-card thead {
+  display: none;
+}
+
+.history-card tr {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 0.8fr 1fr;
+  align-items: center;
+}
+
+
+.history-card tbody tr {
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.92),
+    rgba(248,250,252,0.92)
+  );
+
+  border-radius: 14px;
+  padding: 0.65rem 0.9rem;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.9),
+    0 6px 14px rgba(15,23,42,0.06);
+
+  transition: all 0.25s ease;
+}
+
+.history-card tbody tr:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(244,240,228,0.95),
+    rgba(232,243,241,0.95)
+  );
+
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 26px rgba(15,23,42,0.10);
+}
+
+.history-card td:nth-child(1),
+.history-card td:nth-child(2) {
+  color: #334155;
+  font-variant-numeric: tabular-nums;
+}
+.history-card td:nth-child(3) {
+  color: #0369A1;
+  font-weight: 700;
+}
+
+.history-card td:last-child {
+  color: #475569;
+  font-weight: 600;
+}
+
+.history-card tbody tr:nth-child(even) {
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.88),
+    rgba(246,243,236,0.88)
+  );
+}
+
+/* ================= RESPONSIVE ================= */
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.lower-grid {
+  align-items: stretch;
+}
+
+/* ================= DUAL HISTORY ================= */
+
+.dual-history {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.8rem;
+  margin-top: 2.5rem;
+}
+
+.history-card h5 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #020617; /* slate-950 */
+  margin-bottom: 1.4rem;
+  position: relative;
+  text-align: center;
+}
+
+/* Accent underline */
+.history-card h5::after {
+  content: "";
+  display: block;
+  width: 90px;
+  height: 3px;
+  margin-top: 8px;
+  margin-left: 15rem;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    #44A194,
+    rgba(68,161,148,0.35)
+  );
+}
+
+/* Manual table layout */
+.manual-table tr {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr 0.8fr 1fr;
+  align-items: center;
+}
+
+/* AI table layout */
+.ai-table tr {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.8fr 1fr 2fr;
+  align-items: center;
+}
+
+/* Column label row */
+.table-head {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #9ca3af;
+  padding-bottom: 0.6rem;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .dual-history {
+    grid-template-columns: 1fr;
+  }
+}
+
+.table-head td {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  color: #475569;
+  padding-bottom: 0.9rem;
+}
+
+.ai-table td:last-child {
+  color: #4b5563;
+  line-height: 1.35;
+}
+
+
+
+
+
+/* Mode Split */
+.mode-split {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 1.2rem;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 44px;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+}
+
+.mode-row.active {
+  font-weight: 700;
+}
+
+.mode-row.active .bar {
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
+}
+
+.mode-row span {
+  color: #020617;
+  font-weight: 600;
+}
+
+.mode-row span:last-child {
+  color: #334155;
+  font-weight: 600;
+}
+
+.bar {
+  height: 6px;
+  background: #e5e7eb;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
+}
+
+.fill.manual {
+  background: linear-gradient(90deg, #38bdf8, #60a5fa); /* water */
+}
+
+.fill.ai {
+  background: linear-gradient(90deg, #a5b4fc, #818cf8); /* AI */
+}
+.fill {
+  height: 100%;
+  border-radius: 20px;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.6);
+}
+
+
+.crop-chart-card {
+  max-width: 520px;
+  margin: 2rem auto 0;
+  padding: 1.4rem 1.6rem;
+}
+
+.crop-chart-card canvas {
+  max-height: 180px !important;
+}
+
+
+
+
+/* ================= CHART ROW ================= */
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.8rem;
+  margin-top: 2.5rem;
+}
+
+.chart-card {
+  padding: 2rem 2.2rem;
+    background:
+    radial-gradient(
+      120% 120% at 50% 0%,
+      rgba(68,161,148,0.10),
+      transparent 70%
+    ),
+    #ffffff;
+}
+
+/* Crop bar chart height */
+#cropSelectChart {
+  max-height: 180px !important;
+}
+
+/* Doughnut size control */
+#modeUsageChart {
+  max-height: 260px !important;
+}
+
+
+
+.chart-subtext {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: #6b7280;
+  text-align: center;
+}
+
+.chart-row {
+  margin-top: 2rem; /* instead of 2.5rem */
+}
+
+.chart-card h5 {
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #020617;
+}
+
+.chart-card h5::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin: 10px auto 0;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    #44A194,
+    rgba(68,161,148,0.35)
+  );
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .chart-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Doughnut center text */
+.chart-card {
+  position: relative;
+}
+
+.doughnut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.doughnut-center .value {
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: #020617;
+  line-height: 1;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.chart-card:hover .doughnut-center .value {
+  transform: scale(1.05);
+}
+
+.doughnut-center .label {
+  margin-top: 4px;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* Doughnut chart wrapper */
+.doughnut-card {
+  position: relative;
+  height: 300px; /* controls size safely */
+}
+
+/* Let Chart.js handle canvas ratio */
+.doughnut-card canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+
+.doughnut-card::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58%;
+  height: 58%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+  pointer-events: none;
+}
+</style>
+<!-- ================= Dark Mode CSS ================= -->
+
+
+<style>
+
+/* =====================================================
+   🌙 DARK MODE — IRRIGATION HISTORY (Pearl + Teal Mist)
+===================================================== */
+
+body.dark {
+  background: #1f2429;
+  color: #f1f5f9;
+}
+
+/* ================= PAGE WRAPPER ================= */
+body.dark .main-content {
+  background: transparent;
+}
+
+/* ================= KPI CARDS ================= */
+body.dark .kpi-card {
+  background: linear-gradient(180deg, #2a3036, #242a30);
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.55),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+body.dark .kpi-card h5 {
+  color: #9ca3af;
+}
+
+body.dark .kpi-card h2 {
+  color: #f8fafc;
+}
+
+/* Accent strip softened */
+body.dark .kpi-card::after {
+  opacity: 0.65;
+}
+
+/* ================= ACTIVITY OVERVIEW ================= */
+body.dark .activity-card {
+  background: linear-gradient(
+    180deg,
+    #2a3036 0%,
+    #252b31 55%,
+    #22272d 100%
+  );
+  color: #f1f5f9;
+  box-shadow:
+    0 22px 60px rgba(0,0,0,0.6);
+}
+
+body.dark .activity-card h4 {
+  color: #f8fafc;
+}
+
+body.dark .activity-card p {
+  color: #9ca3af;
+}
+
+/* Summary tiles */
+body.dark .activity-summary div {
+  background: linear-gradient(180deg, #30363d, #2a3036);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 6px 16px rgba(0,0,0,0.35);
+}
+
+body.dark .activity-summary .label {
+  color: #9ca3af;
+}
+
+body.dark .activity-summary .value {
+  color: #e5e7eb;
+}
+
+/* Hover polish */
+body.dark .activity-summary div:hover {
+  background: linear-gradient(180deg, #343b42, #2f363d);
+}
+
+/* Insight bar */
+body.dark .activity-insight {
+  background: linear-gradient(180deg, #2f3740, #2a3138);
+  border-left: 3px solid #5eead4;
+  color: #cbd5e1;
+}
+
+/* ================= MODE SPLIT ================= */
+body.dark .bar {
+  background: #1f2429;
+}
+
+body.dark .fill.manual {
+  background: linear-gradient(90deg, #22d3ee, #5eead4);
+}
+
+body.dark .fill.ai {
+  background: linear-gradient(90deg, #5eead4, #34d399);
+}
+
+/* ================= SYSTEM STATUS ================= */
+body.dark .info-card {
+  background:
+    radial-gradient(
+      120% 120% at 0% 0%,
+      rgba(94,234,212,0.08),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #2a3036, #242a30);
+
+  box-shadow:
+    0 30px 70px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+body.dark .info-card h4 {
+  color: #f8fafc;
+}
+
+body.dark .info-card h4::after {
+  background: linear-gradient(90deg, #5eead4, rgba(94,234,212,0.4));
+}
+
+body.dark .info-card strong {
+  color: #9ca3af;
+}
+
+body.dark .info-card span {
+  color: #e5e7eb;
+}
+
+/* Hover movement */
+body.dark .info-card li:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+/* ================= HISTORY TABLE ================= */
+body.dark .history-card {
+  background: linear-gradient(180deg, #2a3036, #242a30);
+  box-shadow:
+    0 24px 60px rgba(0,0,0,0.55);
+}
+
+body.dark .history-card h5 {
+  color: #f8fafc;
+}
+
+body.dark .history-card h5::after {
+  background: linear-gradient(
+    90deg,
+    #5eead4,
+    rgba(94,234,212,0.35)
+  );
+}
+
+/* Table rows */
+body.dark .history-card tbody tr {
+  background: linear-gradient(
+    180deg,
+    #30363d,
+    #2a3036
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 6px 16px rgba(0,0,0,0.35);
+}
+
+body.dark .history-card tbody tr:hover {
+  background: linear-gradient(
+    180deg,
+    #343b42,
+    #2f363d
+  );
+  box-shadow:
+    0 12px 30px rgba(0,0,0,0.55);
+}
+
+/* Table text */
+body.dark .history-card td {
+  color: #e5e7eb;
+}
+
+body.dark .table-head td {
+  color: #9ca3af;
+}
+
+/* ================= CHART CARDS ================= */
+body.dark .chart-card {
+  background:
+    radial-gradient(
+      120% 120% at 50% 0%,
+      rgba(94,234,212,0.10),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #2a3036, #242a30);
+
+  box-shadow:
+    0 26px 60px rgba(0,0,0,0.6);
+}
+
+body.dark .chart-card h5 {
+  color: #f8fafc;
+}
+
+body.dark .chart-card h5::after {
+  background: linear-gradient(
+    90deg,
+    #5eead4,
+    rgba(94,234,212,0.35)
+  );
+}
+
+body.dark .chart-subtext {
+  color: #9ca3af;
+}
+
+/* Doughnut center */
+body.dark .doughnut-center .value {
+  color: #f8fafc;
+}
+
+body.dark .doughnut-center .label {
+  color: #9ca3af;
+}
+
+/* ================= BADGES ================= */
+body.dark .badge-on {
+  color: #34d399;
+}
+
+body.dark .badge-off {
+  color: #f87171;
+}
+
+
+
+body.dark .chart-card canvas {
+  filter: drop-shadow(0 12px 30px rgba(0,0,0,0.55));
+}
+
+/* Dark mode chart text clarity */
+body.dark .chart-card canvas {
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55));
+}
+</style>
+<!-- ================= KPI ROW ================= -->
+
+<div class="dashboard-grid">
+  <div class="kpi-card kpi-purple">
+    <h5>Total Operations</h5>
+    <h2>{{ total_ops }}</h2>
+  </div>
+
+  <div class="kpi-card kpi-blue">
+    <h5>Manual Mode</h5>
+    <h2>{{ manual_ops }}</h2>
+  </div>
+
+  <div class="kpi-card kpi-green">
+    <h5>AI Mode</h5>
+    <h2>{{ ai_ops }}</h2>
+  </div>
+</div>
+
+
+<!-- ================= LOWER GRID ================= -->
+
+<div class="lower-grid">
+
+  <div class="activity-card">
+    <h4>Activity Overview</h4>
+<p style="opacity:.7;font-size:.85rem;">
+  Real-time summary of today’s irrigation activity
+</p>
+
+    <div class="activity-content">
+
+  <!-- ===== SUMMARY ===== -->
+  <div class="activity-summary">
+    <div>
+      <span class="label">Last Irrigation</span>
+      <span class="value">{{ last_irrigation or "—" }}</span>
+    </div>
+    <div>
+      <span class="label">Mode Used</span>
+      <span class="value">{{ last_mode or current_mode }}</span>
+    </div>
+    <div>
+      <span class="label">Manual Runtime Today</span>
+      <span class="value">{{ runtime_today or "—" }}</span>
+    </div>
+    <div>
+      <span class="label">AI Decisions Today</span>
+      <span class="value">{{ ai_today }}</span>
+    </div>
+  </div>
+
+  <!-- ===== AI INSIGHT ===== -->
+ <div class="activity-insight">
+  {% if current_mode == "AI" %}
+    AI is actively monitoring soil moisture and making irrigation decisions automatically.
+  {% else %}
+    Manual irrigation was used today. Switch to AI mode to automate water management.
+  {% endif %}
+</div>
+
+  <!-- ===== MODE SPLIT ===== -->
+  <div class="mode-split">
+    <div class="mode-row {% if current_mode == 'MANUAL' %}active{% endif %}">
+      <span>Manual Ops</span>
+      <div class="bar" aria-label="Manual operations percentage">
+        <div class="fill manual" style="width: {{ [manual_pct, 100]|min if manual_pct is not none else 60 }}%"></div>
+      </div>
+      <span>{{ manual_pct or 60 }}%</span>
+    </div>
+
+    <div class="mode-row {% if current_mode == 'AI' %}active{% endif %}">
+      <span>AI Ops</span>
+      <div class="bar" aria-label="AI operations percentage">
+        <div class="fill ai" style="width: {{ [ai_pct, 100]|min if ai_pct is not none else 40 }}%"></div>
+      </div>
+      <span>{{ ai_pct or 40 }}%</span>
+    </div>
+  </div>
+
+</div>
+
+
+  </div>
+
+  <div class="info-card">
+    <h4>System Status</h4>
+      <ul>
+
+  <!-- MODE -->
+  <li>
+    <strong>Mode</strong>
+    <span>{{ current_mode }}</span>
+  </li>
+
+  <!-- MANUAL MODE -->
+  {% if current_mode == "MANUAL" %}
+    <li>
+      <strong>Soil Moisture</strong>
+      <span>
+        {{ current_moisture if current_moisture is not none else "--" }}%
+      </span>
+    </li>
+
+    <li>
+      <strong>Pump Status</strong>
+      <span class="{{ 'badge-on' if pump_status == 'ON' else 'badge-off' }}">
+        {{ pump_status }}
+      </span>
+    </li>
+  {% endif %}
+
+  <!-- AI MODE -->
+  {% if current_mode == "AI" %}
+    <li>
+      <strong>Crop</strong>
+      <span>{{ current_crop or "Not selected" }}</span>
+    </li>
+
+    <li>
+      <strong>Pump Status</strong>
+      <span class="{{ 'badge-on' if pump_status == 'ON' else 'badge-off' }}">
+        {{ pump_status }}
+      </span>
+    </li>
+
+    <li>
+      <strong>Soil Moisture</strong>
+      <span>
+        {{ current_moisture if current_moisture is not none else "--" }}%
+      </span>
+    </li>
+  {% endif %}
+
+</ul>
+  </div>
+
+</div>
+
+
+
+
+
+
+<!-- ================= HISTORY ================= -->
+
+<div class="dual-history">
+
+  <!-- ========== MANUAL HISTORY ========== -->
+  <div class="history-card">
+    <h5>Manual Irrigation History</h5>
+
+    <table class="manual-table">
+      <tbody>
+
+        <!-- Header -->
+        <tr class="table-head">
+          <td>Start</td>
+          <td>End</td>
+          <td>Duration</td>
+          <td>User</td>
+        </tr>
+
+        {% for r in manual_records[:6] %}
+        <tr>
+          <td>{{ r.start_time }}</td>
+          <td>{{ r.end_time }}</td>
+          <td>{{ r.duration }}</td>
+          <td>{{ r.user }}</td>
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========== AI HISTORY ========== -->
+  <div class="history-card">
+    <h5>AI Irrigation Decisions</h5>
+
+    <table class="ai-table">
+      <tbody>
+
+        <!-- Header -->
+        <tr class="table-head">
+          <td>Time</td>
+          <td>Crop</td>
+          <td>Pump</td>
+          <td>Moisture</td>
+          <td>Reason</td>
+        </tr>
+
+        {% for r in ai_records[:6] %}
+        <tr>
+          <td>{{ r.time }}</td>
+          <td>{{ r.crop }}</td>
+          <td class="{{ 'badge-on' if r.pump_state=='ON' else 'badge-off' }}">
+            {{ r.pump_state }}
+          </td>
+          <td>{{ r.moisture }}%</td>
+          <td>{{ r.reason }}</td>
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ================= CHARTS ROW ================= -->
+<div class="chart-row">
+
+  <!-- Crop Selection -->
+  <div class="history-card chart-card">
+    <h5>🌱 Crop Selection Frequency</h5>
+    <canvas id="cropSelectChart"></canvas>
+  </div>
+
+  <!-- Mode Usage Split -->
+  <div class="history-card chart-card">
+    <h5>🤖 Mode Usage Split</h5>
+      <!-- 🔽 ADD THIS HERE -->
+  <div class="doughnut-center">
+    <div class="value">{{ ai_ops + manual_ops }}</div>
+    <div class="label">Total Ops</div>
+  </div>
+
+  <div class="history-card chart-card doughnut-card">
+    <canvas id="modeUsageChart"></canvas>
+    <p class="chart-subtext">Automation adoption overview</p>
+  </div>
+  </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('cropSelectChart');
+
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: {{ crop_select_labels | tojson }},
+    datasets: [{
+      data: {{ crop_select_counts | tojson }},
+      backgroundColor: 'rgba(99,102,241,0.85)',
+      hoverBackgroundColor: 'rgba(79,70,229,0.95)',
+      borderRadius: 14,              // smoother bars
+      barThickness: 38,              // 👈 thicker bars
+      maxBarThickness: 44
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#020617',
+        titleColor: '#fff',
+        bodyColor: '#e5e7eb',
+        cornerRadius: 10,
+        padding: 12
+      }
+    },
+
+      scales: {
+  x: {
+    grid: {
+      display: false
+    },
+    ticks: {
+      color: document.body.classList.contains('dark')
+        ? '#cbd5e1'     // pearl gray (dark mode)
+        : '#475569',
+      font: {
+        weight: 600,
+        size: 13
+      }
+    },
+    border: {
+      display: true,
+      color: document.body.classList.contains('dark')
+        ? 'rgba(255,255,255,0.12)'
+        : 'rgba(15,23,42,0.1)'
+    }
+  },
+  y: {
+    beginAtZero: true,
+    grid: {
+      color: document.body.classList.contains('dark')
+        ? 'rgba(255,255,255,0.06)'
+        : 'rgba(15,23,42,0.06)',
+      drawBorder: false
+    },
+    ticks: {
+      stepSize: 1,
+      color: document.body.classList.contains('dark')
+        ? '#94a3b8'
+        : '#64748b',
+      font: {
+        weight: 500
+      }
+    }
+  }
+}
+  }
+});
+</script>
+
+
+
+
+<script>
+const modeCtx = document.getElementById('modeUsageChart');
+
+new Chart(modeCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Manual', 'AI'],
+        datasets: [{
+      data: [{{ manual_ops }}, {{ ai_ops }}],
+
+      backgroundColor: [
+        document.body.classList.contains('dark')
+          ? 'rgba(56,189,248,0.95)'
+          : 'rgba(56,189,248,0.9)',
+
+        document.body.classList.contains('dark')
+          ? 'rgba(196,181,253,0.95)'
+          : 'rgba(196,181,253,0.95)'
+      ],
+
+      hoverBackgroundColor: [
+        'rgba(56,189,248,1)',
+        'rgba(196,181,253,1)'
+      ],
+
+      borderWidth: 0,
+      spacing: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    aspectRatio: 1,
+    cutout: '76%',                 // 👈 thicker ring
+    rotation: -90,
+    circumference: 360,
+
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          boxWidth: 14,
+          boxHeight: 14,
+          padding: 22,
+          color: document.body.classList.contains('dark')
+            ? '#e5e7eb'   // pearl gray (clear)
+            : '#334155',
+          font: {
+            size: 13,
+            weight: 600
+          },
+          usePointStyle: true,
+          pointStyle: 'rectRounded'
+        }
+      }
+    },
+    animation: {
+      animateRotate: true,
+      duration: 900,
+      easing: 'easeOutQuart'
+    }
+  }
+});
+</script>
+{% endblock %}

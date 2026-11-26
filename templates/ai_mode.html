@@ -1,0 +1,1729 @@
+<title>Crescera – AI Mode</title>
+{% extends "home.html" %}
+{% block content %}
+
+<div class="ai-page-wrapper">
+<div class="ai-control-panel">
+
+  <!-- AI HEADER -->
+  <div class="ai-topbar mb-4">
+    <div class="ai-topbar-left">
+      <h2 class="fw-bold gradient-text mb-1">
+        🤖 AI Irrigation Control
+      </h2>
+      <p class="ai-subtitle mb-0">
+        Fully automated irrigation using real-time sensor intelligence.
+      </p>
+    </div>
+
+    <div class="ai-topbar-right">
+    <span id="modeBadge" class="badge badge-idle px-4 py-2 fs-6">
+      ⏳ MODE LOADING…
+    </span>
+    </div>
+  </div>
+
+  <!--ACtion Btns-->
+<div class="ai-action-bar mb-4">
+  <button class="ai-btn ai-btn-activate"
+          onclick="enableAIMode()">
+    🤖 Activate AI Mode
+  </button>
+
+  <button class="ai-btn ai-btn-deactivate"
+          onclick="deactivateAIMode()">
+    ⏹ Deactivate AI Mode
+  </button>
+</div>
+
+
+
+
+
+ <div id="cropFlow" class="ai-hidden">
+
+  <div class="ai-step-label">
+    🌱 Step 2 — Crop Intelligence
+  </div>
+
+  <div id="cropSection">
+
+    <div class="crop-select-box mt-3">
+      <label class="fw-bold mb-2">Select Crop</label>
+
+      <div class="premium-select">
+        <select id="cropSelect" class="form-select" disabled>
+          <option value="">-- Select Crop --</option>
+          <option value="wheat">Wheat</option>
+          <option value="rice">Rice</option>
+          <option value="cotton">Cotton</option>
+          <option value="sugarcane">Sugarcane</option>
+          <option value="maize">Maize</option>
+        </select>
+        <span class="select-icon">▾</span>
+      </div>
+    </div>
+
+    <div class="crop-status-box mt-3">
+      <p class="mb-1">
+        <strong>Current Selected Crop:</strong>
+        <span id="currentCrop">None</span>
+      </p>
+      <p class="mb-0 text-muted">
+        <span id="cropRule">
+          AI is waiting for crop selection
+        </span>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+</div> <!-- END ai-control-panel -->
+
+
+
+
+
+
+<script>
+
+
+
+let currentMode = "{{ mode }}";   // MANUAL or AI
+
+
+  
+document.getElementById("cropSelect").addEventListener("change", function () {
+  const crop = this.value;
+  if (!crop) return;
+
+  fetch("/set_crop", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ crop })
+  })
+  .then(res => res.json())
+  .then(data => {
+    // ✅ UPDATE ON-SCREEN TEXT (THIS WAS MISSING)
+    document.getElementById("currentCrop").innerText =
+      data.crop.charAt(0).toUpperCase() + data.crop.slice(1);
+
+    document.getElementById("cropRule").innerText =
+      `Pump will turn ON when soil moisture < ${data.threshold}%`;
+
+    localStorage.setItem("ai_crop", data.crop);
+    localStorage.setItem("ai_threshold", data.threshold);
+  });
+});
+</script>
+
+<!-- Crop Persist-->
+
+
+
+
+    <hr class="my-4">
+
+
+  <!-- Sensor Data Cards -->
+
+  <div class="sensor-section mt-5">
+  <h3 class="mb-4 sensor-heading">
+    <i class="fas fa-tachometer-alt me-2"></i> Live Sensor Snapshot
+  </h3>
+
+  <div class="sensor-grid mx-auto">
+
+    <div class="sensor-card-wrap">
+      <div class="sensor-card manual-sensor-card">
+        <i class="fas fa-tint"></i>
+        <h5>Soil Moisture</h5>
+        <p class="sensor-value">{{ moisture }}%</p>
+      </div>
+    </div>
+
+    <div class="sensor-card-wrap">
+      <div class="sensor-card manual-sensor-card">
+        <i class="fas fa-thermometer-half"></i>
+        <h5>Temperature</h5>
+        <p class="sensor-value">{{ temp }}°C</p>
+      </div>
+    </div>
+
+    <div class="sensor-card-wrap">
+      <div class="sensor-card manual-sensor-card">
+        <i class="fas fa-cloud-sun"></i>
+        <h5>Humidity</h5>
+        <p class="sensor-value">{{ humidity }}%</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+ 
+<div id="toast" class="toast-msg"></div>
+</div>
+</div>
+
+<!-- 🌿 Modern, Clean Styling -->
+<style>
+/* ✅ AI MODE — ENSURE SENSOR HEADINGS ARE VISIBLE */
+
+  /* ===============================
+   🌱 AI CROP FLOW VISIBILITY
+================================ */
+/* ===============================
+   🌱 FAST AI CROP FLOW ANIMATION
+================================ */
+
+#cropFlow {
+  overflow: hidden;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.22s ease-out,
+    transform 0.22s ease-out;
+}
+
+/* HIDDEN */
+.ai-hidden {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  height: 0;
+}
+
+/* VISIBLE */
+.ai-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  height: auto;
+}
+
+/* Smooth transition */
+.ai-control-panel {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ENTER */
+.ai-control-panel.page-enter {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+/* Main Card */
+.ai-mode-card {
+  max-width: 750px;
+  background: linear-gradient(160deg, #ffffff 0%, #f3f7f3 100%);
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  padding: 2.5rem;
+  transition: all 0.4s ease;
+  margin-left: 4em;
+}
+.ai-mode-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+}
+
+/* ========= MAIN HEADING — PREMIUM AI LOOK ========= */
+.gradient-text {
+  background: linear-gradient(
+    90deg,
+    #34d399,   /* emerald */
+    #22d3ee,   /* cyan */
+    #34d399
+  );
+  background-size: 200% auto;
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  font-weight: 1000;
+  letter-spacing: 0.4px;
+
+  animation: gradientFlow 6s ease infinite;
+}
+
+/* Subtle animated gradient (very slow, premium) */
+@keyframes gradientFlow {
+  0% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+  100% { background-position: 0% center; }
+}
+
+/* Buttons */
+.shadow-glow {
+  box-shadow: 0 0 15px rgba(67, 160, 71, 0.3);
+  transition: 0.3s ease;
+}
+.shadow-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(76, 175, 80, 0.4);
+}
+
+/* Status Box */
+.status-box {
+  background: #f9fff8;
+  border-radius: 15px;
+  padding: 1.5rem;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.05);
+}
+
+
+
+
+/* Fade Animation */
+.fade-in {
+  animation: fadeIn 0.8s ease forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* AI Insights Table */
+.insights-section {
+  width: 90%;
+  margin: auto;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+/* Text Effects */
+.glow-text {
+  text-shadow: 0 0 8px rgba(76, 175, 80, 0.6);
+}
+
+/* Fade Animation */
+.fade-in {
+  animation: fadeIn 0.8s ease forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>
+
+
+<style>
+/* =====================================================
+   🌙 DARK MODE — AI MODE (SAFE OVERRIDES)
+===================================================== */
+
+/* AI Mode Main Card */
+body.dark .ai-mode-card {
+  background: linear-gradient(160deg, #171a1f 0%, #121418 100%);
+  box-shadow:
+    0 18px 42px rgba(0,0,0,0.7),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+/* Description text */
+body.dark .ai-mode-card p {
+  color: #bdbdbd;
+}
+
+/* =========================================
+   🌙 GLOBAL — GLOWING HEADINGS
+========================================= */
+
+body.dark .gradient-text {
+  text-shadow:
+    0 0 6px rgba(52,211,153,0.45),
+    0 0 18px rgba(52,211,153,0.28),
+    0 0 36px rgba(52,211,153,0.18);
+}
+
+/* Action buttons glow */
+body.dark .shadow-glow {
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+}
+
+body.dark .shadow-glow:hover {
+  box-shadow: 0 0 30px rgba(52, 211, 153, 0.55);
+}
+
+/* Status box */
+body.dark .status-box {
+  background: rgba(255,255,255,0.04);
+  box-shadow:
+    inset 0 0 10px rgba(255,255,255,0.05),
+    0 10px 22px rgba(0,0,0,0.6);
+}
+
+/* Status heading */
+body.dark .status-box h4 {
+  color: #e6e6e6;
+}
+
+/* Glow text refinement */
+body.dark .glow-text {
+  text-shadow: 0 0 14px rgba(52, 211, 153, 0.6);
+}
+
+
+
+
+
+
+/* AI Insights Section */
+body.dark .insights-section {
+  background: linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    0 14px 32px rgba(0,0,0,0.7),
+    inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+/* Table tweaks */
+body.dark table {
+  color: #e6e6e6;
+}
+
+body.dark .table thead {
+  background: #1f232a;
+  color: #f5f5f5;
+}
+
+body.dark .table tbody tr {
+  background: #15181d;
+}
+
+body.dark .table-hover tbody tr:hover {
+  background: rgba(52, 211, 153, 0.08);
+}
+
+/* Table borders */
+body.dark .table-bordered > :not(caption) > * {
+  border-color: #2a2f36;
+}
+</style>
+
+<style>
+.badge-ai {
+  --pulse-color: 37, 99, 235; /* blue */
+  animation: modePulse 2.4s infinite;
+}
+
+.badge-manual {
+  --pulse-color: 22, 163, 74; /* green */
+  animation: modePulse 2.8s infinite; /* slightly calmer */
+}
+
+
+.badge-idle {
+  background: linear-gradient(90deg, #6b7280, #374151);
+  color: #fff;
+}
+</style>
+
+<script>
+
+
+</script>
+
+<script>
+function refreshSensors() {
+  fetch("/api/sensors")
+    .then(res => res.json())
+    .then(data => {
+      document.querySelector("#soilMoisture").innerText = data.moisture + "%";
+      document.querySelector("#temperature").innerText = data.temp + "°C";
+      document.querySelector("#humidity").innerText = data.humidity + "%";
+    });
+}
+
+
+</script>
+
+<script>
+
+function enableAIMode() {
+  if (currentMode === "AI") {
+    alert("🤖 AI Mode is already active");
+    return;
+  }
+
+  if (!confirm("Switch to AI Mode?")) return;
+
+  alert("🤖 Activating AI Mode…");
+
+  // 🔥 IMMEDIATE UI RESPONSE
+  syncAIUI("AI");
+  updateModeBadge("LOADING");
+
+  modeTransition = true;
+  setAIButtons(false);
+
+  fetch('/set_mode', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: "AI" })
+  })
+  .then(() => {
+    modeTransition = false;
+    bootstrapPage();   // backend confirmation
+  })
+  .catch(() => {
+    modeTransition = false;
+    syncAIUI("MANUAL");
+    updateModeBadge("MANUAL");
+    setAIButtons(true);
+    alert("❌ Failed to activate AI Mode");
+  });
+}
+
+function deactivateAIMode() {
+  if (currentMode === "MANUAL") {
+    alert("🖐️ AI Mode is already deactivated");
+    return;
+  }
+
+  if (!confirm("Deactivate AI Mode?")) return;
+
+  alert("🖐️ Deactivating AI Mode…");
+
+  // 🔥 IMMEDIATE UI RESPONSE
+  syncAIUI("MANUAL");
+  updateModeBadge("LOADING");
+
+  modeTransition = true;
+  setAIButtons(false);
+
+  fetch('/stop_ai', { method: 'POST' })
+    .then(() => {
+      modeTransition = false;
+      bootstrapPage();
+    })
+    .catch(() => {
+      modeTransition = false;
+      syncAIUI("AI");
+      updateModeBadge("AI");
+      setAIButtons(true);
+      alert("❌ Failed to deactivate AI Mode");
+    });
+}
+
+function syncAIUI(mode, data = {}) {
+  const cropFlow = document.getElementById("cropFlow");
+  const cropSelect = document.getElementById("cropSelect");
+
+  if (mode === "AI") {
+    cropFlow.classList.remove("ai-hidden");
+    cropFlow.classList.add("ai-visible");
+    cropSelect.disabled = false;
+
+    if (data.crop && data.threshold) {
+      cropSelect.value = data.crop;
+      document.getElementById("currentCrop").innerText =
+        data.crop.charAt(0).toUpperCase() + data.crop.slice(1);
+      document.getElementById("cropRule").innerText =
+        `Pump will turn ON when soil moisture < ${data.threshold}%`;
+    }
+
+  } else {
+    cropFlow.classList.remove("ai-visible");
+    cropFlow.classList.add("ai-hidden");
+    cropSelect.disabled = true;
+  }
+}
+
+</script>
+
+
+
+<script>
+setInterval(() => {
+  fetch('/api/sensors')
+    .then(res => res.json())
+    .then(data => {
+      const v = document.querySelectorAll('.sensor-value');
+      if (v.length === 3) {
+        v[0].innerText = (data.moisture ?? "--") + "%";
+        v[1].innerText = (data.temp ?? "--") + "°C";
+        v[2].innerText = (data.humidity ?? "--") + "%";
+      }
+    })
+    .catch(() => {}); // 🔥 NEVER crash UI
+}, 5000);
+
+</script>
+
+
+<script>
+function updateModeBadge(mode) {
+  currentMode = mode;   // 🔥 keep local cache in sync
+
+  const badge = document.getElementById("modeBadge");
+  badge.className = "badge px-4 py-2 fs-6";
+
+  if (mode === "AI") {
+    badge.classList.add("badge-ai");
+    badge.innerText = "🤖 AI MODE ACTIVE";
+  }
+  else if (mode === "MANUAL") {
+    badge.classList.add("badge-manual");
+    badge.innerText = "🖐️ MANUAL MODE ACTIVE";
+  }
+  else {
+    badge.classList.add("badge-idle");
+    badge.innerText = "⏳ MODE LOADING…";
+  }
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  // 1️⃣ instant render from server-known value
+  updateModeBadge("{{ mode }}");
+
+  // 2️⃣ confirm from backend (fast, no hardware)
+  refreshMode();
+
+  // 3️⃣ keep in sync across pages
+  setInterval(refreshMode, 3000);
+  });
+
+</script>
+<script>
+function refreshMode() {
+  if (modeTransition) return;
+
+  fetch("/api/mode")
+    .then(res => res.json())
+    .then(data => {
+      // 🔥 ONLY update badge
+      if (data.mode !== currentMode) {
+        updateModeBadge(data.mode);
+      }
+    })
+    .catch(() => {});
+}
+</script>
+
+
+<style>
+/* ---------- AI HEADER ---------- */
+.ai-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.ai-subtitle {
+  color: #666;
+  font-size: 0.95rem;
+}
+
+/* ---------- ACTION BAR ---------- */
+.ai-action-bar {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* ---------- STATUS CARD ---------- */
+.ai-status-card {
+  background: linear-gradient(160deg, #ffffff, #f1f8f4);
+  border-radius: 18px;
+  padding: 2rem;
+  max-width: 520px;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+}
+
+.ai-status-icon {
+  font-size: 2.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.ai-status-text {
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.ai-status-active {
+  color: #15803d;
+  font-weight: 700;
+}
+
+/* ---------- DARK MODE ---------- */
+body.dark .ai-status-card {
+  background: linear-gradient(160deg, #171a1f, #121418);
+}
+
+body.dark .ai-subtitle {
+  color: #bdbdbd;
+}
+
+.status-box,
+.ai-status-card {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* ---------- PAGE WRAPPER ---------- */
+.ai-page-wrapper {
+  max-width: 1200px;
+  margin: auto;
+  padding: 2rem 2.5rem;
+}
+
+.ai-action-bar {
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+}
+
+
+
+
+/* ========= PREMIUM BACKGROUND ========= */
+.ai-page-wrapper {
+  background:
+    radial-gradient(circle at top left, rgba(67,160,71,0.08), transparent 40%),
+    radial-gradient(circle at bottom right, rgba(0,150,136,0.08), transparent 40%);
+  border-radius: 24px;
+}
+
+/* ========= SECTION CARD ========= */
+.ai-surface {
+  background: linear-gradient(160deg, #ffffff, #f7fbf8);
+  border-radius: 22px;
+  padding: 2.2rem;
+  box-shadow:
+    0 12px 30px rgba(0,0,0,0.08),
+    inset 0 0 0 1px rgba(0,0,0,0.04);
+  margin-bottom: 2.2rem;
+}
+
+body.dark .ai-surface {
+  background: linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    0 18px 42px rgba(0,0,0,0.75),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+
+.ai-action-bar button {
+  min-width: 190px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  border-radius: 14px;
+}
+
+.ai-action-bar .btn-success {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  border: none;
+}
+
+.ai-action-bar .btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(34,197,94,0.45);
+}
+
+.ai-action-bar .btn-outline-dark:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+#cropSection {
+  animation: fadeSlideIn 0.6s ease forwards;
+}
+
+.crop-select-box {
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(8px);
+  padding: 1.4rem;
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+}
+
+body.dark .crop-select-box {
+  background: rgba(255,255,255,0.04);
+}
+
+.crop-select-box label {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #555;
+}
+
+.ai-status-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.ai-status-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top,
+    rgba(34,197,94,0.18),
+    transparent 65%);
+  pointer-events: none;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
+/* ========= AI CONTROL PANEL ========= */
+.ai-control-panel {
+  
+  border-radius: 26px;
+  padding: 2.5rem 2.8rem;
+  box-shadow:
+    0 20px 45px rgba(0,0,0,0.08),
+    inset 0 0 0 1px rgba(0,0,0,0.04);
+  margin-bottom: 3rem;
+  position: relative;
+}
+
+body.dark .ai-control-panel {
+  background: linear-gradient(160deg, #161a1f, #121418);
+  box-shadow:
+    0 28px 60px rgba(0,0,0,0.75),
+    inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+
+
+.ai-step-label {
+  margin-top: 2.2rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #15803d;
+}
+
+
+
+
+.ai-action-bar {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed rgba(0,0,0,0.08);
+}
+
+body.dark .ai-action-bar {
+  border-bottom-color: rgba(255,255,255,0.1);
+}
+
+.ai-topbar h2 {
+  font-size: 1.7rem;
+}
+
+.ai-subtitle {
+  max-width: 520px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+#modeBadge {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+
+/* ========= EXIT ANIMATIONS ========= */
+
+/* Fade + slide up */
+.ai-exit {
+  animation: aiExit 0.6s ease;
+}
+
+@keyframes aiExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+/* Crop section collapse */
+.crop-exit {
+  animation: cropExit 0.45s ease forwards;
+}
+
+@keyframes cropExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 500px;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+  }
+}
+
+</style>
+
+
+<script>
+function setAIButtons(enabled) {
+  document.querySelectorAll(".ai-btn").forEach(btn => {
+    btn.disabled = !enabled;
+  });
+}
+</script>
+
+<script>
+/* ===============================
+   AI MODE UI STATE CONTROLLER
+================================ */
+
+
+
+let modeTransition = false;   // ✅ default unlocked
+let sensorCache = null;
+
+function bootstrapPage() {
+  fetch("/api/sensors")
+    .then(res => res.json())
+    .then(data => {
+      if (modeTransition) return;
+
+      updateModeBadge(data.mode);
+      syncAIUI(data.mode, data);
+      setAIButtons(true);
+    })
+    .catch(() => {
+      updateModeBadge("LOADING");
+      setAIButtons(true);
+    });
+}
+
+
+/* ---------- BUTTON LOCK ---------- */
+function setAIButtons(enabled) {
+  document.querySelectorAll(".ai-btn").forEach(btn => {
+    btn.disabled = !enabled;
+  });
+}
+
+/* ---------- INITIAL LOAD ---------- */
+document.addEventListener("DOMContentLoaded", bootstrapPage);
+
+
+
+
+</script>
+
+
+
+
+
+<style>
+  /* ========= PREMIUM MODE BADGE ========= */
+#modeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  padding: 0.65rem 1.6rem;
+  border-radius: 0px;
+
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  color: #ffffff;
+
+  backdrop-filter: blur(10px);
+
+  box-shadow:
+    0 8px 22px rgba(0,0,0,0.12),
+    inset 0 0 0 1px rgba(0,0,0,0.08);
+
+  white-space: nowrap;
+}
+
+
+
+/* ---------- AI MODE ---------- */
+.badge-ai {
+  background: linear-gradient(
+    135deg,
+    rgba(37,99,235,0.95),
+    rgba(30,64,175,0.95)
+  );
+  color: #ffffff;
+  box-shadow:
+    0 10px 26px rgba(37,99,235,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+}
+
+/* ---------- MANUAL MODE ---------- */
+.badge-manual {
+  background: linear-gradient(
+    135deg,
+    rgba(22,163,74,0.95),
+    rgba(21,128,61,0.95)
+  );
+  color: #ffffff;
+  box-shadow:
+    0 10px 26px rgba(22,163,74,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+}
+
+
+
+@keyframes aiPulse {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(37,99,235,0.5),
+      0 10px 26px rgba(37,99,235,0.45);
+  }
+  70% {
+    box-shadow:
+      0 0 0 10px rgba(37,99,235,0),
+      0 10px 26px rgba(37,99,235,0.45);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(37,99,235,0);
+  }
+}
+
+/* ---------- DARK MODE ---------- */
+body.dark #modeBadge {
+  background: rgba(20, 24, 30, 0.8);
+  box-shadow:
+    0 14px 34px rgba(0,0,0,0.7),
+    inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+
+
+/* ========= PREMIUM AI ACTION BUTTONS ========= */
+
+.ai-action-bar {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin-top: 5rem;
+}
+
+/* Base button */
+.btn-ai {
+  min-width: 230px;                /* 🔥 Bigger */
+  padding: 0.85rem 1.8rem;         /* 🔥 Taller */
+  border-radius: 999px;
+
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  border: none;
+  cursor: pointer;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+
+
+
+
+
+
+
+@keyframes modePulse {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(var(--pulse-color), 0.55),
+      0 10px 26px rgba(var(--pulse-color), 0.45);
+  }
+  70% {
+    box-shadow:
+      0 0 0 12px rgba(var(--pulse-color), 0),
+      0 10px 26px rgba(var(--pulse-color), 0.45);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(var(--pulse-color), 0);
+  }
+}
+
+
+
+
+
+/* ICON */
+.mode-btn .icon {
+  font-size: 0.85rem;
+}
+
+
+/* ========= PREMIUM AI BUTTONS ========= */
+.ai-btn {
+  min-width: 220px;
+  height: 56px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+
+  padding: 0 2.4rem;
+  border-radius: 999px;
+
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  border: none;
+  cursor: pointer;
+
+  position: relative;
+  overflow: hidden;
+
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+
+/* ---------- ACTIVATE AI (TEAL → CYAN) ---------- */
+.ai-btn-activate {
+  background: linear-gradient(
+    135deg,
+    #0891b2,
+    #06b6d4
+  );
+  color: #ffffff;
+
+  box-shadow:
+    0 14px 34px rgba(6,182,212,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+}
+
+.ai-btn-activate:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 18px 40px rgba(6,182,212,0.6),
+    inset 0 0 0 1px rgba(255,255,255,0.35);
+}
+
+
+/* ---------- DEACTIVATE AI (CHARCOAL) ---------- */
+.ai-btn-deactivate {
+  background: linear-gradient(
+    135deg,
+    #1f2937,
+    #0f172a
+  );
+  color: #e5e7eb;
+
+  box-shadow:
+    0 12px 28px rgba(0,0,0,0.55),
+    inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+.ai-btn-deactivate:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 36px rgba(0,0,0,0.75),
+    inset 0 0 0 1px rgba(255,255,255,0.12);
+}
+
+/* ---------- SHARED LIGHT SWEEP ---------- */
+.ai-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,0.35),
+    transparent
+  );
+
+  transform: translateX(-130%);
+  transition: transform 0.6s ease;
+}
+
+.ai-btn:hover::after {
+  transform: translateX(130%);
+}
+.ai-action-bar:hover .ai-btn {
+  filter: brightness(1.05);
+}
+
+
+
+/* ===============================
+   🌱 PREMIUM CROP DROPDOWN
+================================ */
+
+.premium-select {
+  position: relative;
+}
+
+.premium-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  width: 100%;
+  height: 52px;
+
+  padding: 0.7rem 3rem 0.7rem 1.1rem;
+
+  border-radius: 14px;
+  border: 1px solid rgba(0,0,0,0.12);
+
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+
+  background:
+    linear-gradient(160deg, #ffffff, #f3f7f4);
+
+  box-shadow:
+    0 6px 18px rgba(0,0,0,0.08),
+    inset 0 0 0 1px rgba(255,255,255,0.4);
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s ease;
+}
+
+/* Hover */
+.premium-select select:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 24px rgba(0,0,0,0.12);
+}
+
+/* Focus (ACTIVE AI MODE) */
+.premium-select select:focus {
+  outline: none;
+  border-color: #06b6d4;
+  box-shadow:
+    0 0 0 4px rgba(6,182,212,0.25),
+    0 10px 26px rgba(6,182,212,0.35);
+}
+
+/* Disabled (AI OFF) */
+.premium-select select:disabled {
+  background:
+    linear-gradient(160deg, #f1f3f4, #e5e7eb);
+  color: #9ca3af;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Custom arrow */
+.select-icon {
+  position: absolute;
+  right: 1.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  font-size: 0.85rem;
+  color: #6b7280;
+  transition: transform 0.25s ease;
+}
+
+/* Rotate arrow on focus */
+.premium-select select:focus + .select-icon {
+  transform: translateY(-50%) rotate(180deg);
+  color: #06b6d4;
+}
+
+/* ===============================
+   🌙 DARK MODE
+================================ */
+
+body.dark .premium-select select {
+  background:
+    linear-gradient(160deg, #171a1f, #121418);
+  border-color: rgba(255,255,255,0.12);
+  color: #e5e7eb;
+
+  box-shadow:
+    0 10px 28px rgba(0,0,0,0.7),
+    inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+
+body.dark .premium-select select:hover:not(:disabled) {
+  box-shadow:
+    0 16px 36px rgba(0,0,0,0.85);
+}
+
+body.dark .premium-select select:focus {
+  border-color: #22d3ee;
+  box-shadow:
+    0 0 0 4px rgba(34,211,238,0.3),
+    0 16px 38px rgba(34,211,238,0.45);
+}
+
+body.dark .premium-select select:disabled {
+  background: #1f2937;
+  color: #6b7280;
+}
+
+body.dark .select-icon {
+  color: #9ca3af;
+}
+
+
+/* ===============================
+   🌱 PREMIUM CROP STATUS BOX
+================================ */
+
+.crop-status-box {
+  position: relative;
+
+  background:
+    linear-gradient(
+      160deg,
+      rgba(22,163,74,0.08),
+      rgba(22,163,74,0.03)
+    );
+
+  border-radius: 18px;
+  padding: 1.3rem 1.6rem;
+
+  box-shadow:
+    0 10px 26px rgba(0,0,0,0.08),
+    inset 0 0 0 1px rgba(22,163,74,0.18);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+    margin-top: 1.5rem;
+    font-weight: 200px;
+}
+
+/* Soft lift */
+.crop-status-box:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px rgba(0,0,0,0.12),
+    inset 0 0 0 1px rgba(22,163,74,0.25);
+}
+
+/* Accent glow strip */
+.crop-status-box::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14%;
+  bottom: 14%;
+  width: 4px;
+
+  background: linear-gradient(
+    to bottom,
+    #22c55e,
+    #16a34a
+  );
+
+  border-radius: 6px;
+}
+
+/* Text hierarchy */
+.crop-status-box strong {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+#currentCrop {
+  font-weight: 700;
+  color: #15803d;
+}
+
+#cropRule {
+  display: inline-block;
+  margin-top: 0.2rem;
+
+  font-size: 0.85rem;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+/* ===============================
+   🌙 DARK MODE
+================================ */
+
+body.dark .crop-status-box {
+  background:
+    linear-gradient(
+      160deg,
+      rgba(52,211,153,0.14),
+      rgba(52,211,153,0.05)
+    );
+
+  box-shadow:
+    0 14px 36px rgba(0,0,0,0.75),
+    inset 0 0 0 1px rgba(52,211,153,0.22);
+}
+
+body.dark .crop-status-box::before {
+  background: linear-gradient(
+    to bottom,
+    #34d399,
+    #10b981
+  );
+}
+
+body.dark #currentCrop {
+  color: #34d399;
+}
+
+body.dark #cropRule {
+  opacity: 0.75;
+}
+/* ===== CROP STATUS TYPOGRAPHY UPGRADE ===== */
+
+.crop-status-box p:first-child {
+  font-size: 1.05rem;     /* slightly bigger */
+  font-weight: 600;       /* semi-bold */
+  color: #1f2937;         /* dark neutral */
+}
+
+.crop-status-box #currentCrop {
+  font-weight: 700;       /* stronger emphasis */
+  font-size: 1.1rem;
+  color: #16a34a;         /* premium green */
+}
+
+.crop-status-box #cropRule {
+  font-size: 0.95rem;     /* readable but secondary */
+  font-weight: 500;
+  color: #4b5563;
+  margin-top: 0.3rem;
+}
+body.dark .crop-status-box p:first-child {
+  color: #e5e7eb;
+}
+
+body.dark .crop-status-box #cropRule {
+  color: #9ca3af;
+}
+/* ========= DARK MODE SELECT FIX ========= */
+body.dark select,
+body.dark .form-select {
+  background-color: #0f172a;      /* dark slate */
+  color: #e5e7eb;
+  border: 1px solid #22d3ee;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+/* Dropdown options (limited but helps) */
+body.dark select option {
+  background-color: #0f172a;
+  color: #e5e7eb;
+}
+
+/* Hover / selected option */
+body.dark select option:checked,
+body.dark select option:hover {
+  background-color: #2563eb;  /* blue highlight */
+  color: #ffffff;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =====================================================
+   📄 PAGE ENTER / EXIT ANIMATION — AI MODE
+   (MATCHES MANUAL MODE EXACTLY)
+===================================================== */
+
+
+
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const page = document.querySelector(".ai-control-panel");
+
+  requestAnimationFrame(() => {
+    page.classList.add("page-enter");
+  });
+
+  // Exit animation
+  document.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", e => {
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+
+      e.preventDefault();
+      page.classList.remove("page-enter");
+      page.classList.add("page-exit");
+
+      setTimeout(() => {
+        window.location.href = href;
+      }, 420);
+    });
+  });
+});
+</script>
+
+
+
+
+<style>
+
+.toast-msg {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+
+  padding: 0.75rem 1.2rem;
+  border-radius: 12px;
+
+  font-weight: 600;
+  font-size: 0.9rem;
+
+  background: #111827;
+  color: #fff;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 9999;
+}
+
+.toast-msg.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Color variants */
+.toast-success {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+}
+
+.toast-info {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+.toast-warning {
+  background: linear-gradient(135deg, #ca8a04, #eab308);
+}
+</style>
+<script>
+  
+  function showToast(msg, type = "info") {
+  const toast = document.getElementById("toast");
+  toast.className = `toast-msg toast-${type}`;
+  toast.innerText = msg;
+
+  toast.classList.add("show");
+
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2400);
+}
+  
+
+</script>
+
+
+
+<style>
+
+
+  /* Sensor Section *****************/
+.sensor-section {
+  background: #f7faf7;
+  padding: 2rem 1rem 3rem;
+  border-radius: 20px;
+  width: 90%;
+  margin: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  margin-top: 2rem;
+}
+
+.sensor-grid {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.sensor-card {
+  background: #ffffff;
+  border-radius: 15px;
+  padding: 2rem 1rem;
+  width: 250px;
+  height: 180px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.sensor-card:hover {
+  transform: translateY(-8px);
+  border-color: #81c784;
+  box-shadow: 0 10px 25px rgba(129, 199, 132, 0.4);
+}
+
+/* Alignment fixes */
+.manual-sensor-card {
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.manual-sensor-card i {
+  font-size: 1.9rem;
+  margin-bottom: 0.6rem;
+  color: #1f2937;
+}
+
+.manual-sensor-card h5 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #111827;
+}
+
+.manual-sensor-card .sensor-value {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #2e7d32;
+}
+
+/* Fade animation */
+.sensor-card-wrap {
+  animation: fadeSlideIn 0.5s ease both;
+}
+
+
+/* Icon inside heading */
+.sensor-heading i {
+  color: #34d399; 
+}
+
+/* ========= SENSOR HEADING — FINAL GUARANTEED FIX ========= */
+.sensor-section .sensor-heading {
+  position: relative;
+  padding-left: 14px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+
+  color:#34d399;/* keep white */
+}
+
+
+
+/* Icon accent */
+.sensor-section .sensor-heading i {
+  color: #34d399;
+}
+
+body.dark .sensor-section {
+  background: linear-gradient(160deg, #15181d, #0f1115);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+}
+
+body.dark .sensor-card {
+  background: linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    0 10px 26px rgba(0,0,0,0.65),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+body.dark .sensor-card:hover {
+  border-color: #34d399;
+  box-shadow: 0 14px 34px rgba(52,211,153,0.45);
+}
+
+body.dark .manual-sensor-card i {
+  color: #e5e7eb;
+}
+
+body.dark .manual-sensor-card h5 {
+  color: #e5e7eb;
+}
+
+body.dark .manual-sensor-card .sensor-value {
+  color: #34d399;
+}
+</style>
+{% endblock %}

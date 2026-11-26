@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h2>🤖 AI Mode Analytics</h2>
+
+<table border="1">
+  <tr>
+    <th>Time</th>
+    <th>Crop</th>
+    <th>Moisture</th>
+    <th>Threshold</th>
+    <th>Pump</th>
+    <th>Reason</th>
+  </tr>
+
+  {% for r in rows %}
+  <tr>
+    <td>{{ r[0] }}</td>
+    <td>{{ r[1] }}</td>
+    <td>{{ r[2] }}%</td>
+    <td>{{ r[3] }}%</td>
+    <td>{{ r[4] }}</td>
+    <td>{{ r[5] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

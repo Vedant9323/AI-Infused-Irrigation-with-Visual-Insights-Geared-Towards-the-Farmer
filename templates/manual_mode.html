@@ -1,0 +1,1518 @@
+<title>Crescera – Manual Mode</title>
+{% extends "home.html" %}
+{% block content %}
+
+<div class="manual-unified-surface">
+
+<!-- MANUAL MODE TOP BAR -->
+<div class="manual-topbar">
+
+  <!-- LEFT -->
+  <div class="manual-topbar-left">
+    <h2 class="fw-bold gradient-text mb-1">
+      <i class="fas fa-hand-paper me-2"></i> Manual Mode
+    </h2>
+
+    <p class="manual-subtitle mb-0">
+      Direct user control over irrigation system.
+    </p>
+
+    <span id="modeBadge" class="badge badge-idle">
+        {{ "🖐️ MANUAL MODE ACTIVE" if mode=="MANUAL" else "🤖 AI MODE ACTIVE" }}
+    </span>
+  </div>
+
+
+  <button id="voiceBtn"
+        class="btn-voice-top mic-btn"
+        data-tooltip="Say 'Pump ON' or 'Pump OFF'">
+    🎤 Voice Control
+  </button>
+
+</div>
+
+
+
+
+<!-- ===== MANUAL ACTION BUTTONS (PREMIUM) ===== -->
+
+<div class="manual-action-bar mb-4">
+
+  <!-- Activate Manual Mode -->
+  <button
+    class="manual-btn manual-btn-activate"
+    onclick="enableManualMode()">
+    🔁 Activate Manual Mode
+  </button>
+
+  <!-- Pump Controls -->
+  <div class="manual-pump-controls">
+    <button
+      id="pumpOnBtn"
+      class="manual-btn manual-btn-on"
+      {% if mode != "MANUAL" %}disabled{% endif %}>
+      <i class="fas fa-toggle-on me-1"></i> Pump ON
+    </button>
+
+    <button
+      id="pumpOffBtn"
+      class="manual-btn manual-btn-off"
+      {% if mode != "MANUAL" %}disabled{% endif %}>
+      <i class="fas fa-toggle-off me-1"></i> Pump OFF
+    </button>
+  </div>
+
+</div>
+
+
+
+
+
+
+    
+
+<div class="ai-status-surface" style="margin-top: 3.2rem;">
+
+  <div class="ai-status-header">
+    <i class="fas fa-info-circle"></i>
+    <span>Current Status</span>
+  </div>
+
+<div id="pumpStatus" class="ai-status-line">
+  <span class="ai-status-label">Current Pump State:</span>
+  <strong class="status-off">OFF</strong>
+</div>
+
+
+    <div class="ai-status-sub">
+      Last Updated: <span id="lastUpdated">—</span>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<hr class="my-4">
+
+
+  <!-- Sensor Info (optional but adds realism) -->
+  <div class="sensor-section mt-5">
+    <h3 class="mb-4 gradient-text"><i class="fas fa-tachometer-alt me-2"></i> Live Sensor Snapshot</h3>
+    <div class="sensor-grid mx-auto">
+
+  <div class="sensor-card-wrap">
+    <div class="sensor-card manual-sensor-card">
+      <i class="fas fa-tint"></i>
+      <h5>Soil Moisture</h5>
+      <p class="sensor-value">{{ moisture }}%</p>
+    </div>
+  </div>
+
+  <div class="sensor-card-wrap">
+    <div class="sensor-card manual-sensor-card">
+      <i class="fas fa-thermometer-half "></i>
+      <h5>Temperature</h5>
+      <p class="sensor-value">{{ temp }}°C</p>
+    </div>
+  </div>
+
+  <div class="sensor-card-wrap manual-sensor-card">
+    <div class="sensor-card">
+      <i class="fas fa-cloud-sun"></i>
+      <h5>Humidity</h5>
+      <p class="sensor-value">{{ humidity }}%</p>
+    </div>
+  </div>
+
+</div>
+
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<!-- 🌿 Enhanced Styling -->
+<style>
+
+
+/* Gradient Heading */
+.gradient-text {
+  background: linear-gradient(90deg, #00796b, #43a047);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Buttons */
+.shadow-glow {
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.25);
+  transition: 0.3s ease;
+  font-weight: 600;
+}
+.shadow-glow:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 25px rgba(76, 175, 80, 0.4);
+}
+
+/* Status Box */
+.status-box {
+  background: #f9fff8;
+  border-radius: 15px;
+  padding: 1.5rem;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.05);
+  transition: 0.3s ease;
+}
+.glow-text {
+  text-shadow: 0 0 8px rgba(244, 67, 54, 0.4);
+}
+
+/* Sensor Section */
+.sensor-section {
+  background: #f7faf7;
+  padding: 2rem 1rem 3rem;
+  border-radius: 20px;
+  width: 90%;
+  margin: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 2rem;
+}
+
+/* Sensor Cards */
+.sensor-grid {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.sensor-card {
+  background: #ffffff;
+  border-radius: 15px;
+  padding: 2rem 1rem;
+  width: 250px;
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+
+.sensor-card:hover {
+  transform: translateY(-8px);
+  border-color: #81c784;
+  box-shadow: 0 10px 25px rgba(129, 199, 132, 0.4);
+}
+.sensor-value {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #2e7d32;
+}
+
+/* Fade Animation */
+.fade-in {
+  animation: fadeIn 0.8s ease forwards;
+  opacity: 0;
+  transform: translateY(10px);
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+</style>
+
+
+
+
+
+<script>
+
+let currentMode = "{{ mode }}";   // MANUAL or AI
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const pumpStatus = document.getElementById("pumpStatus");
+  const lastUpdated = document.getElementById("lastUpdated");
+  const onBtn = document.getElementById("pumpOnBtn");
+  const offBtn = document.getElementById("pumpOffBtn");
+  const voiceBtn = document.getElementById("voiceBtn");
+  const sensorValues = document.querySelectorAll(".sensor-value");
+
+  /* ---------- UI UPDATE ---------- */
+  function updateStatus(state) {
+    const isOn = state === 1;
+    pumpStatus.innerHTML =
+      `Current Pump State:
+       <strong class="text-${isOn ? "success" : "danger"} glow-text">
+         ${isOn ? "ON" : "OFF"}
+       </strong>`;
+    lastUpdated.textContent = new Date().toLocaleTimeString();
+  }
+
+  /* ---------- MANUAL CONTROL ---------- */
+  function sendPump(state) {
+    fetch("/pump_control", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pump: state })
+    })
+    .then(res => {
+      if (!res.ok) throw new Error();
+      return res.json();
+    })
+    .then(() => updateStatus(state))
+    .catch(() => {
+      alert("❌ Manual control disabled.\nAI Mode is active.");
+    });
+  }
+
+  onBtn.addEventListener("click", () => sendPump(1));
+  offBtn.addEventListener("click", () => sendPump(0));
+
+voiceBtn.addEventListener("click", () => {
+  if (!("webkitSpeechRecognition" in window)) {
+    alert("Use Google Chrome for voice control.");
+    return;
+  }
+
+  const recognition = new webkitSpeechRecognition();
+  recognition.lang = "en-IN";
+
+  // 🔥 START PULSE
+  voiceBtn.classList.add("mic-listening");
+
+  recognition.start();
+
+  recognition.onresult = e => {
+    const cmd = e.results[0][0].transcript.toLowerCase();
+
+    // 🔥 STOP PULSE
+    voiceBtn.classList.remove("mic-listening");
+
+    if (cmd.includes("pump on")) sendPump(1);
+    else if (cmd.includes("pump off")) sendPump(0);
+    else alert("Say 'pump on' or 'pump off'");
+  };
+
+  recognition.onerror = () => {
+    voiceBtn.classList.remove("mic-listening");
+  };
+
+  recognition.onend = () => {
+    voiceBtn.classList.remove("mic-listening");
+  };
+});
+
+  /* ---------- SENSOR AUTO REFRESH (5s) ---------- */
+  function refreshSensors() {
+    fetch("/api/sensors")
+      .then(res => res.json())
+      .then(data => {
+        sensorValues[0].innerText = data.moisture + "%";
+        sensorValues[1].innerText = data.temp + "°C";
+        sensorValues[2].innerText = data.humidity + "%";
+      });
+  }
+
+  refreshSensors();
+  setInterval(refreshSensors, 5000);
+
+});
+</script>
+
+
+<style>
+/* =====================================================
+   🌙 DARK MODE — MANUAL MODE (SAFE OVERRIDES)
+===================================================== */
+
+/* Page background harmony */
+body.dark .container-fluid {
+  background: transparent;
+}
+
+
+
+/* Title gradient tuning */
+body.dark .gradient-text {
+  background: linear-gradient(90deg, #34d399, #10b981);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Description text */
+body.dark .manual-mode-card p {
+  color: #bdbdbd;
+}
+
+/* Buttons glow refinement */
+body.dark .shadow-glow {
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+}
+
+body.dark .shadow-glow:hover {
+  box-shadow: 0 0 28px rgba(52, 211, 153, 0.55);
+}
+
+/* Status Box */
+body.dark .status-box {
+  background: rgba(255,255,255,0.04);
+  box-shadow:
+    inset 0 0 10px rgba(255,255,255,0.05),
+    0 8px 18px rgba(0,0,0,0.5);
+}
+
+/* Status heading */
+body.dark .status-box h4 {
+  color: #e6e6e6;
+}
+
+/* OFF / ON glow clarity */
+body.dark .glow-text {
+  text-shadow: 0 0 12px rgba(244, 67, 54, 0.55);
+}
+
+/* Sensor Section */
+body.dark .sensor-section {
+  background: linear-gradient(160deg, #15181d, #0f1115);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+}
+
+/* Sensor Cards */
+body.dark .sensor-card {
+  background: linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    0 10px 26px rgba(0,0,0,0.65),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+.sensor-card-wrap {
+  animation: fadeSlideIn 0.5s ease both;
+}
+
+/* Sensor hover */
+body.dark .sensor-card:hover {
+  border-color: #34d399;
+  box-shadow:
+    0 14px 34px rgba(52, 211, 153, 0.45);
+}
+
+/* Sensor values */
+body.dark .sensor-value {
+  color: #34d399;
+}
+
+/* Icons soft glow */
+body.dark .sensor-card i {
+  filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.4));
+}
+</style>
+
+<style>
+.badge-ai {
+  background: linear-gradient(90deg, #2563eb, #1e40af);
+  color: #fff;
+}
+
+.badge-manual {
+  background: linear-gradient(90deg, #16a34a, #15803d);
+  color: #fff;
+}
+
+.badge-idle {
+  background: linear-gradient(90deg, #6b7280, #374151);
+  color: #fff;
+}
+</style>
+
+
+<script>
+
+function enableManualMode() {
+
+  // ⚡ INSTANT CHECK (NO NETWORK)
+  if (currentMode === "MANUAL") {
+    alert("🖐️ Manual Mode is already active");
+    return;
+  }
+
+  if (!confirm(
+    "⚠️ Switching to Manual Mode will stop AI automation.\n\nDo you want to continue?"
+  )) return;
+
+  // ⚡ INSTANT USER FEEDBACK
+  alert("🖐️ Switching to Manual Mode…");
+
+  // ⚡ IMMEDIATE UI UPDATE
+  currentMode = "MANUAL";
+  updateModeBadge("MANUAL");
+
+  document.getElementById("pumpOnBtn").disabled = false;
+  document.getElementById("pumpOffBtn").disabled = false;
+
+  // 🔁 BACKEND SYNC (ASYNC — DOES NOT BLOCK UI)
+  fetch('/set_mode', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode: "MANUAL" })
+  })
+  .catch(() => {
+    // rollback ONLY if backend fails
+    currentMode = "AI";
+    updateModeBadge("AI");
+    alert("❌ Failed to activate Manual Mode");
+  });
+}
+
+</script>
+
+
+
+
+
+
+</script>
+<script>
+setInterval(() => {
+  fetch('/api/sensors')
+    .then(res => res.json())
+    .then(data => {
+      document.querySelectorAll('.sensor-value')[0].innerText = data.moisture + "%";
+      document.querySelectorAll('.sensor-value')[1].innerText = data.temp + "°C";
+      document.querySelectorAll('.sensor-value')[2].innerText = data.humidity + "%";
+    });
+}, 5000);
+</script>
+
+<script>
+function updateModeBadge(mode) {
+  const badge = document.getElementById("modeBadge");
+  badge.className = "badge px-4 py-2 fs-6";
+
+  if (mode === "AI") {
+    badge.classList.add("badge-ai");
+    badge.innerText = "🤖 AI MODE ACTIVE";
+  }
+  else if (mode === "MANUAL") {
+    badge.classList.add("badge-manual");
+    badge.innerText = "🖐️ MANUAL MODE ACTIVE";
+  }
+  else {
+    badge.classList.add("badge-idle");
+    badge.innerText = "⏳ MODE LOADING…";
+  }
+}
+
+/* ✅ APPLY MODE ON LOAD */
+document.addEventListener("DOMContentLoaded", () => {
+  updateModeBadge("{{ mode }}");
+});
+
+function refreshMode() {
+  fetch("/api/mode")
+    .then(res => res.json())
+    .then(data => {
+      if (data.mode !== currentMode) {
+        currentMode = data.mode;
+        updateModeBadge(data.mode);
+      }
+    })
+    .catch(() => {});
+}
+
+
+refreshMode();
+setInterval(refreshMode, 5000);
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const onBtn = document.getElementById("pumpOnBtn");
+  const offBtn = document.getElementById("pumpOffBtn");
+
+  // Enabled by default (manual is default mode)
+  onBtn.disabled = false;
+  offBtn.disabled = false;
+
+
+});
+
+</script>
+
+
+<script>
+/* =====================================================
+   📄 SMOOTH PAGE ENTER / EXIT — FIXED
+===================================================== */
+document.documentElement.classList.add("page-loading");
+
+document.addEventListener("DOMContentLoaded", () => {
+  const page = document.querySelector(".manual-unified-surface");
+
+  // 🔥 ENTER — after paint (NO flicker)
+  requestAnimationFrame(() => {
+    document.documentElement.classList.remove("page-loading");
+    page.classList.add("page-enter");
+  });
+
+  // 🔥 EXIT animation
+  document.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", e => {
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+
+      e.preventDefault();
+      page.classList.remove("page-enter");
+      page.classList.add("page-exit");
+
+      setTimeout(() => {
+        window.location.href = href;
+      }, 420);
+    });
+  });
+});
+</script>
+
+
+
+
+<style>
+/* ===== Premium Short Divider (AI style) ===== */
+.soft-hr {
+  width: 40%;                 /* 🔥 controls length */
+  height: 1px;
+  margin: 3rem auto;          /* center aligned */
+
+  border: none;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0,0,0,0.18),
+    transparent
+  );
+}
+
+/* 🌙 Dark mode */
+body.dark .soft-hr {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.22),
+    transparent
+  );
+}
+
+/* ========= MANUAL PAGE WRAPPER ========= */
+.manual-page-wrapper {
+  max-width: 1200px;
+  margin: auto;
+  padding: 2rem 2.5rem;
+
+  background:
+    radial-gradient(circle at top left, rgba(67,160,71,0.08), transparent 40%),
+    radial-gradient(circle at bottom right, rgba(0,150,136,0.08), transparent 40%);
+  border-radius: 24px;
+}
+
+/* ========= MANUAL CONTROL PANEL ========= */
+.manual-control-panel {
+  background: linear-gradient(160deg, #ffffff, #f4faf6);
+  border-radius: 26px;
+  padding: 2.6rem 2.8rem;
+
+  box-shadow:
+    0 20px 45px rgba(0,0,0,0.08),
+    inset 0 0 0 1px rgba(0,0,0,0.04);
+
+  margin-bottom: 3rem;
+  transition: transform 0.3s ease;
+}
+
+.manual-control-panel:hover {
+  transform: translateY(-4px);
+}
+body.dark .manual-control-panel {
+  background: linear-gradient(160deg, #161a1f, #121418);
+  box-shadow:
+    0 28px 60px rgba(0,0,0,0.75),
+    inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+
+
+.manual-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.manual-subtitle {
+  max-width: 520px;
+  opacity: 0.85;
+  font-size: 0.95rem;
+}
+
+
+/* ========= PREMIUM STATUS CARD ========= */
+.status-box {
+  background: linear-gradient(
+    160deg,
+    rgba(22,163,74,0.08),
+    rgba(22,163,74,0.03)
+  );
+  border-radius: 18px;
+  padding: 1.4rem 1.6rem;
+
+  box-shadow:
+    inset 0 0 0 1px rgba(22,163,74,0.18),
+    0 10px 26px rgba(0,0,0,0.06);
+
+  transition: transform 0.25s ease;
+}
+
+.status-box:hover {
+  transform: translateY(-2px);
+}
+
+body.dark .status-box {
+  background: linear-gradient(
+    160deg,
+    rgba(52,211,153,0.14),
+    rgba(52,211,153,0.05)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(52,211,153,0.25),
+    0 14px 34px rgba(0,0,0,0.6);
+}
+
+body.dark .status-box {
+  background: linear-gradient(
+    160deg,
+    rgba(52,211,153,0.14),
+    rgba(52,211,153,0.05)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(52,211,153,0.25),
+    0 14px 34px rgba(0,0,0,0.6);
+}
+
+
+
+
+/* ========= MANUAL ACTION BAR ========= */
+.manual-action-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px dashed rgba(0,0,0,0.08);
+  margin-top: 3rem;
+}
+
+body.dark .manual-action-bar {
+  border-bottom-color: rgba(255,255,255,0.12);
+}
+
+.manual-pump-controls {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+/* ========= BASE MANUAL BUTTON ========= */
+.manual-btn {
+  min-width: 200px;
+  height: 54px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+
+  padding: 0 2rem;
+  border-radius: 999px;
+
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  border: none;
+  cursor: pointer;
+
+  position: relative;
+  overflow: hidden;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    filter 0.3s ease;
+}
+
+/* ========= ACTIVATE MANUAL ========= */
+.manual-btn-activate {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #1f2937;
+
+  box-shadow:
+    0 14px 34px rgba(251,191,36,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.4);
+}
+
+.manual-btn-activate:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 18px 40px rgba(251,191,36,0.6);
+}
+
+/* ========= PUMP ON ========= */
+.manual-btn-on {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #ffffff;
+
+  box-shadow:
+    0 14px 34px rgba(34,197,94,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+}
+
+.manual-btn-on:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 18px 40px rgba(34,197,94,0.6);
+}
+
+/* ========= PUMP OFF ========= */
+.manual-btn-off {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  color: #ffffff;
+
+  box-shadow:
+    0 14px 34px rgba(239,68,68,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+}
+
+.manual-btn-off:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 18px 40px rgba(239,68,68,0.6);
+}
+
+/* ========= DISABLED STATE ========= */
+.manual-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ========= SHARED LIGHT SWEEP ========= */
+.manual-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,0.35),
+    transparent
+  );
+
+  transform: translateX(-130%);
+  transition: transform 0.6s ease;
+}
+
+.manual-btn:hover::after {
+  transform: translateX(130%);
+}
+
+/* ========= MODE BADGE (SHARED) ========= */
+#modeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  padding: 0.65rem 1.6rem;
+  border-radius: 0px;
+
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+
+  box-shadow:
+    0 8px 22px rgba(0,0,0,0.12),
+    inset 0 0 0 1px rgba(255,255,255,0.18);
+}
+
+/* ---------- MANUAL MODE ---------- */
+.badge-manual {
+  background: linear-gradient(
+    135deg,
+    rgba(22,163,74,0.95),
+    rgba(21,128,61,0.95)
+  );
+  box-shadow:
+    0 10px 26px rgba(22,163,74,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+  animation: modePulse 2.8s infinite;
+}
+
+/* ---------- AI MODE ---------- */
+.badge-ai {
+  background: linear-gradient(
+    135deg,
+    rgba(37,99,235,0.95),
+    rgba(30,64,175,0.95)
+  );
+  box-shadow:
+    0 10px 26px rgba(37,99,235,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+  animation: modePulse 2.4s infinite;
+}
+
+/* ---------- LOADING ---------- */
+.badge-idle {
+  background: linear-gradient(90deg, #6b7280, #374151);
+}
+
+
+    
+
+
+/* ========= PREMIUM MODE BADGE (SHARED WITH AI MODE) ========= */
+#modeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  padding: 0.65rem 1.6rem;
+  border-radius: 0px;
+
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+
+  box-shadow:
+    0 8px 22px rgba(0,0,0,0.12),
+    inset 0 0 0 1px rgba(255,255,255,0.18);
+
+  white-space: nowrap;
+}
+
+/* ---------- AI MODE ---------- */
+.badge-ai {
+  --pulse-color: 37, 99, 235; /* blue */
+  background: linear-gradient(
+    135deg,
+    rgba(37,99,235,0.95),
+    rgba(30,64,175,0.95)
+  );
+  box-shadow:
+    0 10px 26px rgba(37,99,235,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+  animation: modePulse 2.4s infinite;
+}
+
+/* ---------- MANUAL MODE ---------- */
+.badge-manual {
+  --pulse-color: 22, 163, 74; /* green */
+  background: linear-gradient(
+    135deg,
+    rgba(22,163,74,0.95),
+    rgba(21,128,61,0.95)
+  );
+  box-shadow:
+    0 10px 26px rgba(22,163,74,0.45),
+    inset 0 0 0 1px rgba(255,255,255,0.25);
+  animation: modePulse 2.8s infinite;
+}
+
+/* ---------- LOADING ---------- */
+.badge-idle {
+  background: linear-gradient(90deg, #6b7280, #374151);
+}
+
+/* ---------- PULSE ANIMATION (SHARED) ---------- */
+@keyframes modePulse {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(var(--pulse-color), 0.55),
+      0 10px 26px rgba(var(--pulse-color), 0.45);
+  }
+  70% {
+    box-shadow:
+      0 0 0 12px rgba(var(--pulse-color), 0),
+      0 10px 26px rgba(var(--pulse-color), 0.45);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(var(--pulse-color), 0);
+  }
+}
+
+
+
+
+.ai-status-surface {
+  background: linear-gradient(160deg, #ffffff, #f4faf6);
+  border-radius: 22px;
+  padding: 1.8rem 2rem;
+
+  box-shadow:
+    0 16px 38px rgba(0,0,0,0.08),
+    inset 0 0 0 1px rgba(0,0,0,0.05);
+
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ai-status-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  color: #374151;
+  margin-bottom: 1.1rem;
+}
+
+.ai-status-header i {
+  color: #16a34a;
+}
+
+.ai-status-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+
+
+.status-on {
+  color: #16a34a;
+  text-shadow: 0 0 10px rgba(22,163,74,0.35);
+}
+
+.status-off {
+  color: #dc2626;
+  text-shadow: 0 0 10px rgba(220,38,38,0.35);
+}
+
+.ai-status-sub {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+body.dark .ai-status-surface {
+  background: linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    0 20px 46px rgba(0,0,0,0.7),
+    inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+
+body.dark .ai-status-header {
+  color: #e5e7eb;
+}
+
+body.dark .ai-status-header i {
+  color: #34d399;
+}
+
+body.dark .ai-status-sub {
+  color: #9ca3af;
+}
+
+body.dark .status-on {
+  color: #34d399;
+  text-shadow: 0 0 14px rgba(52,211,153,0.6);
+}
+
+body.dark .status-off {
+  color: #f87171;
+  text-shadow: 0 0 14px rgba(248,113,113,0.6);
+}
+
+.ai-status-surface {
+  overflow: visible;
+}
+
+.ai-status-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.ai-status-label {
+  margin: 0;
+  font-weight: 500;
+}
+
+
+.ai-status-label {
+  margin: 0;
+  font-weight: 500;
+  color: #374151;
+}
+
+
+
+body.dark .ai-status-label {
+  color: #e5e7eb;
+}
+
+
+
+body.dark .ai-status-label {
+  color: #e5e7eb;
+}
+
+
+
+.manual-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 3.5rem;
+}
+
+.manual-topbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.manual-topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+
+/* ==============================
+   🎤 VOICE CONTROL BUTTON
+============================== */
+
+/* LIGHT MODE (DEFAULT) */
+.btn-voice-top {
+  padding: 0.7rem 1.6rem;
+  border-radius: 999px;
+
+  font-weight: 600;
+  font-size: 0.85rem;
+
+  background: #ffffff;
+  color: #111827; /* dark text */
+
+  border: 1px solid rgba(0,0,0,0.12);
+  box-shadow:
+    0 6px 16px rgba(0,0,0,0.08);
+
+  transition: all 0.25s ease;
+}
+
+/* Hover (Light mode) */
+.btn-voice-top:hover {
+  background: #f3f4f6;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.12);
+}
+
+/* ==============================
+   🌙 DARK MODE OVERRIDE
+============================== */
+body.dark .btn-voice-top {
+  background: rgba(255,255,255,0.08);
+  color: #ffffff;
+
+  border: 1px solid rgba(255,255,255,0.25);
+  backdrop-filter: blur(8px);
+
+  box-shadow:
+    0 8px 22px rgba(0,0,0,0.6);
+}
+
+body.dark .btn-voice-top:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+
+/* === FIX VOICE CONTROL POSITION (TOP RIGHT) === */
+#voiceBtn {
+  position: absolute;
+  top: 2.2rem;        /* adjust if needed */
+  right: 2.5rem;      /* this matches your blue mark */
+  z-index: 10;
+}
+.sensor-section h3 {
+  text-align: center;
+}
+
+
+.manual-unified-surface {
+  position: relative; /* 🔥 REQUIRED */
+}
+
+.soft-divider {
+  width: 65%;
+  height: 1px;
+  margin: 3rem auto;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0,0,0,0.12),
+    transparent
+  );
+}
+
+body.dark .soft-divider {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.18),
+    transparent
+  );
+}
+
+
+.manual-unified-surface {
+  position: relative;
+
+  max-width: 1150px;
+  margin: 2.5rem auto;
+  padding: 3.5rem 3.5rem 4rem;
+
+  border-radius: 28px;
+
+  background:
+    radial-gradient(circle at top left,
+      rgba(34,197,94,0.14),
+      transparent 45%),
+    radial-gradient(circle at bottom right,
+      rgba(59,130,246,0.14),
+      transparent 45%),
+    linear-gradient(160deg, #ffffff, #f8fbf9);
+
+  box-shadow:
+    0 30px 70px rgba(0,0,0,0.10),
+    inset 0 0 0 1px rgba(0,0,0,0.05);
+}
+.manual-unified-surface {
+  position: relative;
+
+  max-width: 1150px;
+  margin: 2.5rem auto;
+  padding: 3.5rem 3.5rem 4rem;
+
+  border-radius: 28px;
+
+  background:
+    radial-gradient(circle at top left,
+      rgba(34,197,94,0.14),
+      transparent 45%),
+    radial-gradient(circle at bottom right,
+      rgba(59,130,246,0.14),
+      transparent 45%),
+    linear-gradient(160deg, #ffffff, #f8fbf9);
+
+  box-shadow:
+    0 30px 70px rgba(0,0,0,0.10),
+    inset 0 0 0 1px rgba(0,0,0,0.05);
+}
+
+
+/* =========================================
+   🌙 MANUAL MODE — DARK MODE SURFACE
+========================================= */
+
+body.dark .manual-unified-surface {
+  background:
+    radial-gradient(circle at top left, rgba(52,211,153,0.14), transparent 45%),
+    radial-gradient(circle at bottom right, rgba(16,185,129,0.12), transparent 45%),
+    linear-gradient(160deg, #0f1216, #0b0e12);
+
+  box-shadow:
+    0 30px 80px rgba(0,0,0,0.85),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+
+  border-radius: 28px;
+}
+
+/* =========================================
+   TEXT FIXES
+========================================= */
+
+body.dark .manual-topbar-left h2 {
+  color: #34d399;
+}
+
+body.dark .manual-subtitle {
+  color: #9ca3af;     /* FIX faded subtitle */
+}
+
+/* =========================================
+   MODE BADGE (KEEP PULSE, IMPROVE DEPTH)
+========================================= */
+
+body.dark .badge-manual {
+  box-shadow:
+    0 0 0 0 rgba(52,211,153,0.6),
+    0 14px 34px rgba(52,211,153,0.55),
+    inset 0 0 0 1px rgba(255,255,255,0.28);
+}
+
+/* =========================================
+   MANUAL BUTTONS — DARK BALANCE
+========================================= */
+
+body.dark .manual-btn-activate {
+  box-shadow:
+    0 18px 44px rgba(251,191,36,0.55);
+}
+
+body.dark .manual-btn-on {
+  box-shadow:
+    0 18px 44px rgba(34,197,94,0.55);
+}
+
+body.dark .manual-btn-off {
+  box-shadow:
+    0 18px 44px rgba(239,68,68,0.55);
+}
+
+/* =========================================
+   🎤 VOICE CONTROL — FIX VISIBILITY
+========================================= */
+
+body.dark .btn-voice-top {
+  background: rgba(255,255,255,0.12);
+  color: #ffffff;
+
+  border: 1px solid rgba(255,255,255,0.25);
+
+  box-shadow:
+    0 10px 26px rgba(0,0,0,0.7);
+}
+
+body.dark .btn-voice-top:hover {
+  background: rgba(255,255,255,0.18);
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   SUBTLE EDGE GLOW (AI MODE CONSISTENCY)
+========================================= */
+
+body.dark .manual-unified-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+
+  box-shadow:
+    inset 0 0 0 1px rgba(52,211,153,0.08);
+
+  pointer-events: none;
+}
+
+
+
+
+
+
+
+
+
+/* =====================================================
+   ✅ MANUAL MODE — SENSOR CARD ALIGNMENT
+   MATCHES AI MODE EXACTLY
+===================================================== */
+
+.manual-sensor-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  gap: 0.75rem;          /* 🔥 controls spacing like AI mode */
+  text-align: center;
+}
+
+/* ICON — PERFECT CENTER */
+.manual-sensor-card i {
+  font-size: 1.9rem;     /* same visual weight as AI */
+  line-height: 1;
+  margin: 0.8rem;
+  padding: 0;
+  color: #1f2937;
+}
+
+/* TITLE */
+.manual-sensor-card h5 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: #111827;
+}
+
+/* VALUE */
+.manual-sensor-card .sensor-value {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #2e7d32;
+}
+body.dark .manual-sensor-card i {
+  color: #e5e7eb;
+}
+
+body.dark .manual-sensor-card h5 {
+  color: #e5e7eb;
+}
+
+body.dark .manual-sensor-card .sensor-value {
+  color: #34d399;
+}
+
+
+/* =====================================================
+   🎤 MIC TOOLTIP + PULSE (MANUAL MODE)
+===================================================== */
+
+/* Tooltip container */
+.mic-btn {
+  position: relative;
+}
+
+/* Tooltip bubble */
+.mic-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: -42px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.95);
+
+  background: rgba(17, 24, 39, 0.95);
+  color: #ffffff;
+
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+
+  font-size: 0.75rem;
+  white-space: nowrap;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 20;
+}
+
+/* Tooltip arrow */
+.mic-btn::before {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  border: 6px solid transparent;
+  border-bottom-color: rgba(17, 24, 39, 0.95);
+
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* Show tooltip on hover */
+.mic-btn:hover::after,
+.mic-btn:hover::before {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* 🔥 MIC LISTENING PULSE */
+.mic-listening {
+  animation: micPulse 1.6s infinite;
+}
+
+/* Pulse animation */
+@keyframes micPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34,197,94,0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(34,197,94,0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34,197,94,0);
+  }
+}
+
+/* 🌙 Dark mode tooltip */
+body.dark .mic-btn::after {
+  background: rgba(0,0,0,0.9);
+}
+
+
+
+
+
+
+
+
+
+/* =====================================================
+   📄 PAGE ENTER / EXIT ANIMATION — MANUAL MODE
+===================================================== */
+
+
+body.page-loading .manual-unified-surface {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+}
+
+.manual-unified-surface {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.manual-unified-surface.page-enter {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.manual-unified-surface.page-exit {
+  opacity: 0;
+  transform: translateY(32px) scale(0.97);
+}
+</style>
+</div>
+
+{% endblock %}

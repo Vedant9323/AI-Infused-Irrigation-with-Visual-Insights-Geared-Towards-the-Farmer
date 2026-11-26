@@ -1,0 +1,538 @@
+<title>Crescera – Image Upload</title>
+{% extends "layout.html" %}
+{% block content %}
+<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+
+<style>
+:root {
+  --accent: #e3af00;
+  --bg-light: #f9f7f4;
+  --panel: #ffffff;
+  --shadow: 0 6px 18px rgba(0,0,0,0.08);
+  --radius: 20px;
+  --transition: all 0.3s ease;
+}
+
+body {
+  background: var(--bg-light);
+  font-family: "Poppins", sans-serif;
+}
+
+.main_full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 150px);
+  padding: 2rem;
+}
+
+.container {
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2.5rem 2rem;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.container:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+
+h2 {
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 0.8rem;
+}
+
+p {
+  color: #666;
+  margin-bottom: 1.5rem;
+}
+
+/* Upload area */
+.button_outer {
+  position: relative;
+  border: 2px dashed var(--accent);
+  border-radius: 16px;
+  padding: 2rem;
+  width: 100%;
+  cursor: pointer;
+  background: rgba(227,175,0,0.05);
+  transition: var(--transition);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 1;
+  visibility: visible;
+}
+
+.button_outer.hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.98);
+}
+
+.button_outer:hover {
+  background: rgba(227,175,0,0.1);
+  transform: scale(1.02);
+  box-shadow: 0 0 25px rgba(227,175,0,0.25);
+}
+
+/* Flash feedback when clicked */
+.button_outer:active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 60%);
+  opacity: 0;
+  animation: clickFlash 0.4s ease-out;
+}
+@keyframes clickFlash {
+  0% { opacity: 0.8; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+.button_outer.dragover {
+  border-color: #ffd43b;
+  background: rgba(255, 217, 0, 0.1);
+  transform: scale(1.03);
+  box-shadow: 0 0 25px rgba(255, 217, 0, 0.3);
+}
+
+.button_outer label {
+  position: absolute;
+  inset: 0; /* covers full area */
+  cursor: pointer;
+  z-index: 3;
+}
+
+.button_outer span {
+  position: relative;
+  z-index: 2;
+  font-size: 1.1rem;
+  color: var(--accent);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Fancy animated progress bar */
+.processing_bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #e3af00, #ffd43b, #ffdf80);
+  border-radius: 4px;
+  background-size: 200% 100%;
+  animation: gradientShift 2s linear infinite;
+  box-shadow: 0 0 12px rgba(227,175,0,0.5);
+  transition: width 3s ease;
+}
+
+.button_outer.file_uploading .processing_bar {
+  width: 75%;
+}
+
+.button_outer.file_uploaded .processing_bar {
+  width: 100%;
+  background: #28a745;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Shimmer while loading */
+.shimmer {
+  width: 100%;
+  height: 250px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, #f2f2f2 25%, #eaeaea 50%, #f2f2f2 75%);
+  background-size: 200% 100%;
+  animation: shimmerMove 1.3s infinite;
+}
+
+@keyframes shimmerMove {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Image preview */
+.uploaded_file_view {
+  margin-top: 1.5rem;
+  position: relative;
+  display: none;
+}
+
+.uploaded_file_view.show {
+  display: block;
+  animation: fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uploaded_file_view img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  filter: blur(6px);
+  opacity: 0;
+  transform: scale(0.95);
+  animation: revealImg 1s ease forwards 0.4s;
+}
+
+@keyframes revealImg {
+  0% { opacity: 0; transform: scale(0.9); filter: blur(6px); }
+  70% { opacity: 0.7; filter: blur(3px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+/* Remove button */
+.file_remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 71, 71, 0.95);
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+  transition: all 0.25s ease;
+  z-index: 10;
+}
+
+.file_remove:hover {
+  background: #ff1f1f;
+  transform: scale(1.2);
+}
+
+/* Predict button - Emerald Glow style */
+#predict {
+  display: none;
+  margin-top: 1.8rem;
+  padding: 1rem 1.6rem;
+  width: 100%;
+  border: none;
+  border-radius: 0px;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #11998e, #38ef7d);
+  box-shadow:
+    0 0 0 2px rgba(56, 239, 125, 0.2),
+    0 8px 20px rgba(17, 153, 142, 0.35);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* Gentle light streak */
+#predict::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: 0.6s ease;
+}
+
+#predict:hover::before {
+  left: 125%;
+}
+
+/* Hover: brighter, breathing motion */
+#predict:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, #38ef7d, #11998e);
+  box-shadow:
+    0 10px 25px rgba(56, 239, 125, 0.45),
+    0 0 12px rgba(56, 239, 125, 0.25);
+}
+
+/* Pressed down */
+#predict:active {
+  transform: translateY(0);
+  box-shadow:
+    0 3px 8px rgba(17, 153, 142, 0.3),
+    inset 0 2px 4px rgba(255, 255, 255, 0.15);
+}
+
+/* Smooth entrance */
+#predict.fadeIn {
+  animation: fadeUpBtn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeUpBtn {
+  0% { opacity: 0; transform: translateY(15px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+
+
+
+
+/* Page entrance animation - no flicker version */
+.container {
+  opacity: 0;
+  transform: translateY(40px) scale(0.97);
+  transition: none;
+  will-change: transform, opacity;
+}
+
+/* When loaded, trigger animation */
+body.loaded .container {
+  animation: fadeSlideUp 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeSlideUp {
+  0% { opacity: 0; transform: translateY(40px) scale(0.97); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+</style>
+
+<main class="main_full">
+  <div class="container">
+    <h2><i class="fas fa-image me-2 text-accent"></i>Upload Image</h2>
+    <p>Click or drag an image to analyze with AI.</p>
+
+    <form action="" method="post" enctype="multipart/form-data">
+      <div class="uploaded_file_view" id="uploaded_view">
+        <span class="file_remove">×</span>
+      </div>
+
+      <button id="predict" class="btn btn-primary btn-user btn-block panel">
+        <span>PREDICT</span>
+      </button>
+
+      <div class="panel mt-3">
+        <div class="button_outer" id="upload_area">
+          <label for="upload_file"></label>
+          <span>📤 Click or Drag to Upload Image</span>
+          <input type="file" id="upload_file" name="doc" accept="image/*" hidden>
+          <div class="processing_bar"></div>
+        </div>
+      </div>
+    </form>
+
+    <div class="error_msg" id="error_msg"></div>
+  </div>
+</main>
+
+<script>
+  const btnUpload = $("#upload_file");
+  const btnOuter = $(".button_outer");
+  const predictBtn = $("#predict");
+  const uploadedView = $("#uploaded_view");
+  const uploadArea = $("#upload_area");
+
+  // Instant click trigger anywhere in the area
+  uploadArea.on("click", function() {
+    btnUpload.trigger("click");
+  });
+
+  // DRAG & DROP SUPPORT
+  uploadArea.on("dragover", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    uploadArea.addClass("dragover");
+  });
+
+  uploadArea.on("dragleave", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    uploadArea.removeClass("dragover");
+  });
+
+  uploadArea.on("drop", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    uploadArea.removeClass("dragover");
+    const files = e.originalEvent.dataTransfer.files;
+    handleFile(files[0]);
+  });
+
+  btnUpload.on("change", function(e) {
+    handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file) return;
+    const ext = file.name.split('.').pop().toLowerCase();
+    if ($.inArray(ext, ['gif', 'png', 'jpg', 'jpeg']) == -1) {
+      $("#error_msg").text("⚠️ Please select a valid image file.");
+      return;
+    }
+
+    $("#error_msg").text("");
+    btnOuter.addClass("file_uploading");
+    uploadedView.html('<div class="shimmer"></div>').show();
+
+    const uploadedFile = URL.createObjectURL(file);
+
+    setTimeout(() => {
+      btnOuter.addClass("file_uploaded");
+      uploadedView.html('<span class="file_remove">×</span><img src="' + uploadedFile + '" />').addClass("show");
+      predictBtn.addClass("fadeIn").fadeIn(500);
+
+      btnOuter.addClass("hidden");
+    }, 1800);
+  }
+
+  $(document).on("click", ".file_remove", function() {
+    uploadedView.removeClass("show").html("");
+    btnOuter.removeClass("file_uploading file_uploaded hidden");
+    predictBtn.hide();
+    btnUpload.val("");
+  });
+  // Prevent flicker: hide content until animation starts
+$("body").css("visibility", "hidden");
+
+$(window).on("load", function() {
+  // Ensure body is visible and trigger animation
+  $("body").css("visibility", "visible").addClass("loaded");
+});
+
+</script>
+
+<style>
+/* =====================================================
+   🌙 DARK MODE — IMAGE UPLOAD (PREMIUM, SOFT GLOW)
+===================================================== */
+
+/* === Page Background === */
+body.dark {
+  background: #0f1115;
+}
+
+/* === Main Upload Container === */
+body.dark .container {
+  background:
+    linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    0 18px 40px rgba(0,0,0,0.75),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+/* === Headings === */
+body.dark h2 {
+  color: #f2f2f2;
+}
+
+body.dark p {
+  color: #bdbdbd;
+}
+
+/* === Upload Area === */
+body.dark .button_outer {
+  border-color: rgba(227,175,0,0.5);
+  background:
+    radial-gradient(
+      120% 120% at 10% 10%,
+      rgba(255,255,255,0.05),
+      transparent 60%
+    ),
+    linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+
+body.dark .button_outer:hover {
+  background:
+    linear-gradient(160deg, #1c2026, #15181d);
+  box-shadow:
+    0 0 28px rgba(227,175,0,0.45),
+    inset 0 0 0 1px rgba(227,175,0,0.25);
+}
+
+/* Drag over */
+body.dark .button_outer.dragover {
+  background:
+    linear-gradient(160deg, #1f2329, #171a1f);
+  box-shadow:
+    0 0 34px rgba(255,217,0,0.6);
+}
+
+/* Upload text */
+body.dark .button_outer span {
+  color: #ffcc66;
+}
+
+/* === Progress Bar === */
+body.dark .processing_bar {
+  box-shadow:
+    0 0 16px rgba(227,175,0,0.75);
+}
+
+/* === Uploaded Image Preview === */
+body.dark .uploaded_file_view img {
+  box-shadow:
+    0 16px 36px rgba(0,0,0,0.85);
+}
+
+/* === Remove Button === */
+body.dark .file_remove {
+  background: rgba(255, 71, 71, 0.95);
+  box-shadow:
+    0 6px 14px rgba(0,0,0,0.6);
+}
+
+/* === Predict Button (Emerald Glow) === */
+body.dark #predict {
+  background: linear-gradient(135deg, #11998e, #38ef7d);
+  box-shadow:
+    0 0 0 2px rgba(56,239,125,0.25),
+    0 10px 28px rgba(17,153,142,0.65);
+}
+
+body.dark #predict:hover {
+  box-shadow:
+    0 14px 36px rgba(56,239,125,0.75),
+    0 0 16px rgba(56,239,125,0.45);
+}
+
+/* === Error Message === */
+body.dark .error_msg {
+  color: #ff8a8a;
+}
+
+/* === Shimmer Loading === */
+body.dark .shimmer {
+  background:
+    linear-gradient(
+      90deg,
+      #1a1d22 25%,
+      #242830 50%,
+      #1a1d22 75%
+    );
+}
+</style>
+
+{% endblock %}

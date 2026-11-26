@@ -1,0 +1,715 @@
+<title>Crescera – Home</title>
+
+
+{% extends "layout.html" %}
+
+{% block content %}
+<link href="https://fonts.cdnfonts.com/css/momo-signature" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?famil<title>y=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+
+
+
+
+
+<div class="tagline-home">
+  <i class="fas fa-seedling seedling-icon"></i>
+  <span class="brand-name">Crescera </span>
+  <span class="brand-text">— where the wisdom of nature 🍃 meets the mind of AI 💫</span>
+</div>
+
+
+
+
+
+
+
+
+<section class="project-overview-section">
+
+  <div class="overview-header">
+    <h2 class="fade-down">Project Overview</h2>
+  </div>
+
+  <div class="project-overview">
+    <div class="card">
+      <div class="icon"><i class="fas fa-brain"></i></div>
+      <h4>Domain</h4>
+      <p>AI - Machine Learning</p>
+    </div>
+
+    <div class="card">
+      <div class="icon"><i class="fas fa-database"></i></div>
+      <h4>Dataset Source</h4>
+      <p>Kaggle</p>
+    </div>
+
+    <div class="card">
+      <div class="icon"><i class="fas fa-chart-line"></i></div>
+      <h4>Algorithm</h4>
+      <p>CNN</p>
+    </div>
+
+    <div class="card">
+      <div class="icon"><i class="fas fa-code"></i></div>
+      <h4>Framework</h4>
+      <p>Flask</p>
+    </div>
+  </div>
+
+  <div class="info-cards">
+    <div class="info-card">
+      <h4><i class="fas fa-exclamation-circle"></i> Problem Statement</h4>
+      <p>Farmers often rely on traditional irrigation practices that are manually controlled or scheduled without real-time soil and weather awareness.</p>
+    </div>
+
+    <div class="info-card">
+      <h4><i class="fas fa-lightbulb"></i> Proposed Solution</h4>
+      <p>Crescera uses IoT sensors and AI-driven prediction to optimize irrigation timing and water flow, conserving resources and improving yield.</p>
+    </div>
+
+    <div class="info-card">
+      <h4><i class="fas fa-check-circle"></i> Conclusion</h4>
+      <p>Crescera provides a sustainable, intelligent irrigation solution, automating decisions and enhancing agricultural efficiency.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 🎨 Elegant Styling with Manrope Font + Smooth Gold Line Animation -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+
+/* === SECTION CONTAINER === */
+.project-overview-section {
+  background: var(--panel-bg);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  box-shadow: var(--shadow);
+  font-family: 'Manrope', sans-serif;
+  animation: fadeIn 0.7s ease-in-out;
+}
+
+/* === HEADER AREA === */
+.overview-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.overview-header h2 {
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  position: relative;
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  letter-spacing: 0.5px;
+  padding-bottom: 0.8rem;
+}
+
+/* ✨ Smooth Gold Line Animation (like Dashboard Overview) */
+.overview-header h2::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, #f5b93a, #ffb84c);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  animation: goldLineSmooth 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes goldLineSmooth {
+  0% {
+    width: 0;
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.05);
+  }
+  100% {
+    width: 110px;
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+/* 🌟 FADE DOWN ANIMATION for Project Overview Heading */
+.fade-down {
+  opacity: 0;
+  transform: translateY(-20px);
+  animation: fadeDownSmooth 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fadeDownSmooth {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === PROJECT CARDS === */
+.project-overview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.8rem;
+}
+
+.project-overview .card {
+  width: 200px;
+  background: linear-gradient(160deg, #ffffff 0%, #f8f6f3 100%);
+  border-radius: 20px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+  padding: 1.6rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.project-overview .card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+}
+
+.project-overview .icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5b93a, #f9c85f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin: 0 auto 0.8rem auto;
+  box-shadow: 0 4px 10px rgba(245,185,58,0.4);
+}
+
+.project-overview .card h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.3rem;
+}
+
+.project-overview .card p {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #333;
+}
+
+/* === INFO CARDS === */
+.info-cards {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.8rem;
+}
+
+.info-card {
+  background: linear-gradient(145deg, #ffffff, #f8f6f3);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.info-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+}
+
+.info-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 5px;
+  width: 100%;
+  background: var(--accent);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+.info-card h4 {
+  font-size: 1.2rem;
+  color: var(--text-dark);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+
+.info-card h4 i {
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+
+.info-card p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.overview-header .subtitle {
+  font-size: 1rem;
+  color: #7a7465;
+  font-weight: 500;
+  font-style: italic;
+  opacity: 0.9;
+}
+</style>
+
+
+<style>
+
+</style>
+
+
+<!-- 🌸 Styling -->
+<style>
+@font-face {
+  font-family: 'Momo Signature';
+  src: url('{{ url_for("static", filename="fonts/MomoSignature-Regular.ttf") }}') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.tagline-home {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+  margin: 0.8rem auto 2.8rem;
+  text-align: center;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 500;
+  color: #1c1c1c;
+ 
+  position: relative;
+}
+
+/* 🌱 Replaces the dot with a glowing + swaying seedling icon */
+.seedling-icon {
+  color: #00c48c;
+  font-size: 1.4rem;
+  animation:
+    seedlingSway 3.8s ease-in-out infinite,
+    seedlingGlow 3s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 180, 0.4));
+}
+
+/* ✨ "Crescera" — graceful entrance + soft shimmer */
+.brand-name {
+  font-family: 'Satisfy', cursive;
+  font-weight: 900;
+  font-size: 2.4rem;
+  letter-spacing: 0.2rem;
+  background: linear-gradient(90deg, #00735e, #00a3c4, #ffd85e);
+  background-size: 250%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 0 5px rgba(0, 180, 130, 0.1);
+  opacity: 0;
+  transform: translateY(12px) scale(0.95);
+  animation:
+    brandEntrance 1.4s ease-out forwards,
+    shimmer 12s ease-in-out infinite alternate;
+}
+
+/* 💫 Tagline — gentle glow */
+.brand-text {
+  font-family: 'Momo Signature', cursive;
+  font-size: 1.3rem;
+  font-weight: 400;
+  letter-spacing: 0.1rem;
+  background: linear-gradient(90deg, #1f4037, #00a3c4, #ffd85e);
+  background-size: 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  opacity: 0;
+  animation:
+    fadeIn 1.8s ease 0.6s forwards,
+    softGlow 6s ease-in-out infinite alternate;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* 🌿 Gradient lines above & below */
+.tagline-home::before,
+.tagline-home::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, #00ffb2, #00c8ff, #ffdb70);
+  border-radius: 2.5px;
+  animation: underline 2.4s ease 0.8s forwards;
+}
+
+/* Top line */
+.tagline-home::before {
+  top: -10px;
+}
+
+/* Bottom line */
+.tagline-home::after {
+  bottom: -10px;
+}
+
+/* 🌱 Seedling Animations */
+@keyframes seedlingSway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes seedlingGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(0, 255, 180, 0.4));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(0, 255, 180, 0.85));
+  }
+}
+
+/* 🌟 Crescera Shimmer & Entrance */
+@keyframes brandEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+    filter: brightness(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.05);
+    filter: brightness(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 0% 50%;
+    filter: brightness(1);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: brightness(1.15);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: brightness(1);
+  }
+}
+
+/* 🌿 Tagline soft glow */
+@keyframes softGlow {
+  0% {
+    text-shadow: 0 0 3px rgba(0, 180, 130, 0.1);
+    filter: brightness(1);
+  }
+  50% {
+    text-shadow: 0 0 8px rgba(255, 220, 130, 0.35);
+    filter: brightness(1.2);
+  }
+  100% {
+    text-shadow: 0 0 3px rgba(0, 180, 130, 0.1);
+    filter: brightness(1);
+  }
+}
+
+/* ✨ Entry & Lines */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes underline {
+  from { width: 0; opacity: 0; }
+  to { width: 100%; opacity: 1; }
+}
+</style>
+
+
+<style>
+/* =====================================================
+   🌙 DARK MODE — HOME PAGE ONLY
+   (No impact on light mode)
+===================================================== */
+
+body.dark .project-overview-section {
+  background: var(--panel-bg);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+
+/* ===== Project cards ===== */
+body.dark .project-overview .card {
+  background: linear-gradient(160deg, #171a1f 0%, #121418 100%);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+}
+
+body.dark .project-overview .card h4 {
+  color: #e6e6e6;
+}
+
+body.dark .project-overview .card p {
+  color: #cfcfcf;
+}
+
+/* Icon glow refinement */
+body.dark .project-overview .icon {
+  box-shadow: 0 6px 14px rgba(245,185,58,0.55);
+}
+
+/* ===== Info cards ===== */
+body.dark .info-card {
+  background: linear-gradient(145deg, #171a1f, #121418);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+}
+
+body.dark .info-card h4 {
+  color: #e6e6e6;
+}
+
+body.dark .info-card p {
+  color: #bdbdbd;
+}
+
+/* ===== Headings ===== */
+body.dark .overview-header h2 {
+  color: #f0f0f0;
+}
+
+/* Gold underline stays gold (intentional contrast) */
+
+/* ===== Tagline ===== */
+body.dark .tagline-home {
+  color: #e6e6e6;
+}
+
+/* Brand text still gradient — just a little brighter */
+body.dark .brand-name {
+  filter: brightness(1.15);
+}
+
+body.dark .brand-text {
+  filter: brightness(1.2);
+}
+
+/* Seedling glow enhanced for dark bg */
+body.dark .seedling-icon {
+  filter: drop-shadow(0 0 10px rgba(0, 255, 180, 0.85));
+}
+
+
+</style>
+
+<style>
+/* =====================================================
+   🌙 DARK MODE — PREMIUM PROJECT CARDS
+===================================================== */
+
+body.dark .project-overview .card {
+  position: relative;
+  background:
+    radial-gradient(
+      120% 120% at 10% 10%,
+      rgba(255, 255, 255, 0.04),
+      transparent 60%
+    ),
+    linear-gradient(160deg, #171a1f 0%, #121418 100%);
+  border-radius: 22px;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.35s ease,
+    background 0.35s ease;
+}
+
+/* ✨ Soft glowing edge */
+body.dark .project-overview .card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(227, 175, 0, 0.18);
+  opacity: 0.55;
+}
+
+/* 🚀 Hover lift */
+body.dark .project-overview .card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(227, 175, 0, 0.25);
+}
+
+/* ICON */
+body.dark .project-overview .icon {
+  background: linear-gradient(135deg, #f5b93a, #ffcc66);
+  box-shadow:
+    0 0 0 6px rgba(245, 185, 58, 0.12),
+    0 10px 22px rgba(245, 185, 58, 0.55);
+}
+
+body.dark .project-overview .card:hover .icon {
+  box-shadow:
+    0 0 0 8px rgba(245, 185, 58, 0.18),
+    0 14px 28px rgba(245, 185, 58, 0.75);
+}
+
+/* TEXT */
+body.dark .project-overview .card h4 {
+  color: #f2f2f2;
+}
+
+body.dark .project-overview .card p {
+  color: #c9c9c9;
+  font-weight: 600;
+}
+
+body.dark .tagline-home {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+
+/* =====================================================
+   🌙 DARK MODE — TAGLINE FINAL POLISH
+   (Append only – SAFE)
+===================================================== */
+
+body.dark .tagline-home {
+  margin-top: 1.2rem;
+  margin-bottom: 3.2rem;
+}
+
+/* 🌱 Seedling — bioluminescent */
+body.dark .seedling-icon {
+  color: #22c55e;
+
+  filter:
+    drop-shadow(0 0 6px rgba(34, 197, 94, 0.7))
+    drop-shadow(0 0 14px rgba(34, 197, 94, 0.4));
+}
+
+/* 🌿 Brand name — nature × AI glow */
+body.dark .brand-name {
+  background: linear-gradient(
+    90deg,
+    #22c55e,
+    #38bdf8,
+    #facc15
+  );
+  background-size: 300% 300%;
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  text-shadow:
+    0 0 6px rgba(34, 197, 94, 0.35),
+    0 0 14px rgba(56, 189, 248, 0.35);
+
+  animation:
+    brandEntrance 1.4s ease-out forwards,
+    darkShimmer 10s ease-in-out infinite alternate;
+}
+
+/* ✨ Tagline text — elegant & readable */
+body.dark .brand-text {
+  background: linear-gradient(
+    90deg,
+    #9ca3af,
+    #e5e7eb,
+    #9ca3af
+  );
+  background-size: 200% 100%;
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  text-shadow:
+    0 0 6px rgba(250, 204, 21, 0.18);
+
+  animation:
+    fadeIn 1.8s ease 0.6s forwards,
+    softGlowDark 6s ease-in-out infinite alternate;
+}
+
+/* 🌌 Decorative glowing lines */
+body.dark .tagline-home::before,
+body.dark .tagline-home::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #22c55e,
+    #38bdf8,
+    #facc15,
+    transparent
+  );
+
+  box-shadow:
+    0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+/* ===== Animations ===== */
+
+@keyframes darkShimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+@keyframes softGlowDark {
+  0% {
+    text-shadow: 0 0 6px rgba(250, 204, 21, 0.15);
+    filter: brightness(1);
+  }
+  100% {
+    text-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+    filter: brightness(1.15);
+  }
+}
+
+</style>
+
+
+{% endblock %}

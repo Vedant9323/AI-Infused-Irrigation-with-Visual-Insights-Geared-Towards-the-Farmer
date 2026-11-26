@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<h2>🚿 Manual Mode Analytics</h2>
+
+{% if rows and rows|length > 0 %}
+
+<table border="1" cellpadding="8">
+  <tr>
+    <th>Start</th>
+    <th>End</th>
+    <th>Duration (min)</th>
+    <th>User</th>
+  </tr>
+
+  {% for r in rows %}
+  <tr>
+    <td>{{ r[0] }}</td>
+    <td>{{ r[1] }}</td>
+    <td>{{ (r[2] / 60) | round(2) }}</td>
+    <td>{{ r[3] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<br>
+
+<canvas id="durationChart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels = [];
+const durations = [];
+
+{% for r in rows %}
+labels.push("{{ r[0] }}");
+durations.push({{ (r[2] / 60) | round(2) }});
+{% endfor %}
+
+const ctx = document.getElementById("durationChart").getContext("2d");
+
+new Chart(ctx, {
+  type: "bar",
+  data: {
+    labels: labels,
+    datasets: [{
+      label: "Pump ON Duration (minutes)",
+      data: durations,
+      backgroundColor: "#22c55e"
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: {
+          display: true,
+          text: "Minutes"
+        }
+      }
+    }
+  }
+});
+</script>
+
+{% else %}
+<p>No manual irrigation data available yet.</p>
+{% endif %}
+
+{% endblock %}

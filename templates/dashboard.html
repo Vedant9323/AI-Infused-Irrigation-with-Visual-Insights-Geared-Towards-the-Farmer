@@ -1,0 +1,482 @@
+<title>Crescera – Dashboard</title>
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container-fluid dashboard-page fade-in">
+
+  <!-- Header -->
+ <!-- <div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="h4 fw-bold text-dark m-0">
+      <i></i> Dashboard Overview
+    </h1>
+  </div -->
+  <!-- Header -->
+<div class="dashboard-header text-center mb-4">
+  <h1 class="h4 fw-bold text-dark m-0">
+     Dashboard Overview
+  </h1>
+  
+</div>
+
+  
+  <!-- === Top Stats (small cards) === -->
+  <section class="project-overview-section mb-5">
+    <div class="project-overview">
+      {% set stats = [
+        {'title': 'Dataset Size', 'value': '4000', 'icon': 'fa-database'},
+        {'title': 'Training Size', 'value': '70%', 'icon': 'fa-clipboard-check'},
+        {'title': 'Test Size', 'value': '30%', 'icon': 'fa-vials'},
+        {'title': 'Accuracy', 'value': '97%', 'icon': 'fa-chart-line'}
+      ] %}
+      {% for item in stats %}
+      <div class="card">
+        <div class="icon"><i class="fas {{ item.icon }}"></i></div>
+        <h4>{{ item.title }}</h4>
+        <p>{{ item.value }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- === Performance Metrics Card (Full Width) === -->
+  <div class="info-card performance-card fade-in-up my-4">
+    <h4><i class="fas fa-tachometer-alt text-warning"></i> Performance Metrics</h4>
+    <div class="metric-grid mt-4">
+      {% set metrics = [
+        {'label': 'Accuracy', 'value': '97%', 'icon': 'fa-bullseye'},
+        {'label': 'Precision', 'value': '90%', 'icon': 'fa-crosshairs'},
+        {'label': 'F1 Score', 'value': '60%', 'icon': 'fa-percentage'},
+        {'label': 'Validation Accuracy', 'value': '80%', 'icon': 'fa-check-circle'}
+      ] %}
+      {% for metric in metrics %}
+      <div class="metric-tile pulse-hover">
+        <div class="metric-icon"><i class="fas {{ metric.icon }}"></i></div>
+        <div class="metric-info">
+          <h6>{{ metric.label }}</h6>
+          <p>{{ metric.value }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- === Remaining 3 Cards in One Row === -->
+  <div class="info-cards refined-grid-3">
+
+    <!-- Accuracy -->
+    <div class="info-card hover-card fade-in-up">
+      <h4><i class="fas fa-bullseye text-warning"></i> Accuracy</h4>
+      <div class="chart-holder">
+        <img src="{{ url_for('static', filename='img/Accuracy.png') }}" alt="Accuracy Chart">
+      </div>
+    </div>
+
+    <!-- Confusion Matrix -->
+    <div class="info-card hover-card fade-in-up">
+      <h4><i class="fas fa-th-large text-warning"></i> Confusion Matrix</h4>
+      <div class="chart-holder">
+        <img src="{{ url_for('static', filename='img/confusionMatrix.png') }}" alt="Confusion Matrix">
+      </div>
+    </div>
+
+    <!-- Loss -->
+    <div class="info-card hover-card fade-in-up">
+      <h4><i class="fas fa-chart-area text-warning"></i> Loss</h4>
+      <div class="chart-holder">
+        <img src="{{ url_for('static', filename='img/loss.png') }}" alt="Loss Graph">
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- === Dashboard Styling === -->
+<style>
+
+footer {
+  display: none !important;
+}
+
+/* === Page Structure === */
+.dashboard-page {
+  padding-bottom: 3rem;
+}
+
+/* === Top Overview Cards === */
+.project-overview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.8rem;
+}
+
+.project-overview .card {
+  width: 210px;
+  background: linear-gradient(160deg, #ffffff 0%, #f9f7f3 100%);
+  border-radius: 20px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+  padding: 1.6rem;
+  text-align: center;
+  transition: all 0.35s ease;
+}
+
+.project-overview .card:hover {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.1);
+}
+
+.project-overview .icon {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5b93a, #f9c85f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin: 0 auto 0.8rem auto;
+  box-shadow: 0 4px 10px rgba(245,185,58,0.4);
+}
+
+/* === Grid Layout (for 3 cards below) === */
+.refined-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+}
+
+@media (max-width: 992px) {
+  .refined-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .refined-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === Info Cards === */
+.info-card {
+  background: linear-gradient(160deg, #fff, #fff8ec);
+  border-radius: 20px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+  padding: 1.8rem;
+  text-align: center;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+  min-height: 340px;
+}
+
+.info-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(135deg, #FFD580, #FFB84C);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}
+
+/* === Hover Glow for Info Cards === */
+.hover-card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 10px 24px rgba(255, 184, 76, 0.25);
+  background: linear-gradient(160deg, #fffefb, #fff4e1);
+}
+
+/* === Performance Metrics Card === */
+.performance-card {
+  width: 100%;
+  min-height: 280px; /* reduced height */
+  background: linear-gradient(160deg, #fffefb, #fff5e6);
+  box-shadow: 0 8px 20px rgba(255, 184, 76, 0.15);
+  border-radius: 20px;
+  padding: 2rem;
+}
+
+/* === Metric Grid === */
+.metric-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 1.4rem;
+}
+
+/* === Metric Tile === */
+.metric-tile {
+  flex: 1 1 220px;
+  background: linear-gradient(145deg, #fffaf2, #fff3d9);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(255, 184, 76, 0.15);
+  padding: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hover Pulse Effect */
+.pulse-hover:hover {
+  transform: scale(1.05);
+  animation: pulseGlow 1.2s infinite;
+  box-shadow: 0 0 18px rgba(255, 184, 76, 0.45);
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 15px rgba(255, 184, 76, 0.3); }
+  50% { box-shadow: 0 0 25px rgba(255, 184, 76, 0.6); }
+}
+
+/* Metric Icon */
+.metric-icon {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #f5b93a, #ffb84c);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 0.8rem;
+  box-shadow: 0 4px 12px rgba(255,184,76,0.5);
+}
+
+/* Metric Text */
+.metric-info h6 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: #2d2d2d;
+}
+
+.metric-info p {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #E47300;
+  margin: 0;
+}
+
+/* === Chart Holder === */
+.chart-holder {
+  border-radius: 14px;
+  background: #fffefb;
+  padding: 0.8rem;
+  box-shadow: inset 0 0 8px rgba(0,0,0,0.05);
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-holder img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* === Animations === */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.7s ease forwards;
+}
+
+@keyframes fadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.performance-card {
+  margin: 1.5rem 0; /* adds equal space above and below */
+}
+.dashboard-header {
+  text-align: center;
+  padding: 0.5rem 0;
+  animation: fadeDown 0.8s ease-in-out;
+}
+
+@keyframes fadeDown {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.dashboard-header h1 {
+  font-size: 1.8rem;
+  letter-spacing: 0.5px;
+  color: #2c2c2c;
+}
+
+
+
+/* === Golden Accent Line for Dashboard Overview Heading === */
+.dashboard-header h1 {
+  position: relative;
+  display: inline-block;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: #2c2c2c;
+  padding-bottom: 0.6rem;
+}
+
+.dashboard-header h1::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100px;
+  height: 3px;
+  background: linear-gradient(90deg, #f5b93a, #ffb84c);
+  transform: translateX(-50%);
+  border-radius: 2px;
+  animation: goldLine 1s ease forwards;
+}
+
+/* subtle animation for gold line */
+@keyframes goldLine {
+  0% {
+    width: 0;
+    opacity: 0;
+  }
+  100% {
+    width: 100px;
+    opacity: 1;
+  }
+}
+
+
+
+</style>
+
+<style>
+/* =====================================================
+   🌙 DARK MODE — DASHBOARD (PREMIUM, CONSISTENT)
+===================================================== */
+
+/* === Header === */
+body.dark .dashboard-header h1 {
+  color: #eaeaea;
+}
+
+body.dark .dashboard-header h1::after {
+  background: linear-gradient(90deg, #f5b93a, #ffcc66);
+}
+
+/* === TOP STAT CARDS === */
+body.dark .project-overview .card {
+  position: relative;
+  background:
+    radial-gradient(
+      120% 120% at 10% 10%,
+      rgba(255,255,255,0.05),
+      transparent 60%
+    ),
+    linear-gradient(160deg, #171a1f 0%, #121418 100%);
+  box-shadow:
+    0 14px 30px rgba(0,0,0,0.6),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+body.dark .project-overview .card:hover {
+  transform: translateY(-8px) scale(1.04);
+  box-shadow:
+    0 22px 44px rgba(0,0,0,0.75),
+    inset 0 0 0 1px rgba(227,175,0,0.25);
+}
+
+body.dark .project-overview .card h4 {
+  color: #f1f1f1;
+}
+
+body.dark .project-overview .card p {
+  color: #d2d2d2;
+}
+
+/* === ICON GLOW === */
+body.dark .project-overview .icon {
+  background: linear-gradient(135deg, #f5b93a, #ffcc66);
+  box-shadow:
+    0 0 0 6px rgba(245,185,58,0.14),
+    0 12px 26px rgba(245,185,58,0.65);
+}
+
+/* === PERFORMANCE METRICS CARD === */
+body.dark .performance-card {
+  background:
+    linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    0 14px 34px rgba(0,0,0,0.65),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+body.dark .performance-card h4 {
+  color: #f5f5f5;
+}
+
+/* === METRIC TILES === */
+body.dark .metric-tile {
+  background:
+    linear-gradient(145deg, #181b20, #121418);
+  box-shadow:
+    0 8px 22px rgba(0,0,0,0.65),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+body.dark .metric-tile:hover {
+  box-shadow:
+    0 0 24px rgba(245,185,58,0.55),
+    inset 0 0 0 1px rgba(245,185,58,0.25);
+}
+
+body.dark .metric-info h6 {
+  color: #eaeaea;
+}
+
+body.dark .metric-info p {
+  color: #ffcc66;
+}
+
+/* === METRIC ICON === */
+body.dark .metric-icon {
+  background:
+    radial-gradient(circle at 30% 30%, #f5b93a, #ffb84c);
+  box-shadow:
+    0 0 0 8px rgba(245,185,58,0.18),
+    0 14px 30px rgba(245,185,58,0.75);
+}
+
+/* === INFO CARDS (Accuracy / Confusion / Loss) === */
+body.dark .info-card {
+  background:
+    linear-gradient(160deg, #171a1f, #121418);
+  box-shadow:
+    0 14px 32px rgba(0,0,0,0.7),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+body.dark .info-card h4 {
+  color: #f3f3f3;
+}
+
+/* === CHART HOLDER === */
+body.dark .chart-holder {
+  background: #0f1115;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.85);
+}
+</style>
+
+
+{% endblock %}

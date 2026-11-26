@@ -1,0 +1,659 @@
+
+
+
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+
+/* ================= ROOT SPACING SYSTEM ================= */
+:root {
+  --space-xl: 40px;
+  --space-lg: 28px;
+  --space-md: 20px;
+  --space-sm: 12px;
+}
+
+/* ================= BACKGROUND ================= */
+body {
+  background: linear-gradient(135deg, #eef2ff, #f8fafc);
+}
+
+/* MAIN CONTAINER SPACING */
+.container-fluid {
+  padding: 30px 40px;
+}
+
+/* ================= GLASS EFFECT ================= */
+.glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(18px);
+  border-radius: 22px;
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.5);
+}
+
+/* ================= GRID ================= */
+.control-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+/* ================= MODE SECTION ================= */
+.mode-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* MODE CARD */
+/* ================= MODE CARD ================= */
+
+/* ================= MODE CARD (ULTRA PREMIUM) ================= */
+.mode-card {
+  padding: 26px 24px;
+  border-radius: 18px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+
+  /* ultra rich dark surface */
+  background: linear-gradient(160deg, #0b1220, #020617);
+
+  border: 1px solid rgba(255,255,255,0.06);
+
+  color: #e5e7eb;
+
+  transition: all 0.3s ease;
+
+  /* layered shadow (key premium detail) */
+  box-shadow:
+    0 4px 10px rgba(0,0,0,0.6),
+    0 10px 25px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+/* subtle highlight line (luxury touch) */
+.mode-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.25),
+    transparent
+  );
+}
+
+/* soft ambient reflection */
+.mode-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    circle at 20% 15%,
+    rgba(255,255,255,0.05),
+    transparent 60%
+  );
+
+  pointer-events: none;
+}
+
+/* hover (smooth premium lift) */
+.mode-card:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(255,255,255,0.12);
+
+  box-shadow:
+    0 6px 15px rgba(0,0,0,0.7),
+    0 16px 35px rgba(0,0,0,0.8);
+}
+
+/* ================= ACTIVE ================= */
+.mode-card.active {
+  background: linear-gradient(160deg, #111827, #020617);
+
+  border: 1px solid #d4af37;
+
+  transform: translateY(-3px) scale(1.01);
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.9),
+    0 18px 45px rgba(0,0,0,0.9);
+}
+
+/* premium gold accent */
+.mode-card.active .title {
+  color: #facc15;
+}
+
+/* ultra refined gold bar */
+.mode-card.active .mode-content::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 25%;
+  bottom: 25%;
+  width: 2px;
+
+  background: linear-gradient(
+    180deg,
+    #d4af37,
+    #facc15
+  );
+
+  border-radius: 2px;
+}
+
+/* ================= TEXT ================= */
+.mode-card .title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: 0.3s;
+}
+
+.mode-card .desc {
+  font-size: 12.5px;
+  margin-top: 6px;
+  color: #9ca3af;
+}
+
+.mode-card.active .desc {
+  color: #d1d5db;
+}
+
+
+
+.mode-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* ================= STATUS CARD ================= */
+
+/* STATUS CARD */
+/* ================= STATUS CARD ================= */
+.status-card {
+  padding: 32px;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+
+  /* premium glass gradient */
+  background: linear-gradient(
+    160deg,
+    rgba(255,255,255,0.88),
+    rgba(210,235,240,0.78)
+  );
+
+  backdrop-filter: blur(18px);
+
+  border: 1px solid rgba(255,255,255,0.7);
+
+  /* soft premium shadow */
+  box-shadow:
+    0 10px 25px rgba(0,0,0,0.06),
+    0 25px 70px rgba(0,0,0,0.08);
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  transition: all 0.35s ease;
+}
+
+/* glow layer */
+.status-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: radial-gradient(
+    circle at 85% 100%,
+    rgba(120,220,220,0.35),
+    transparent 60%
+  );
+}
+
+/* top shine */
+.status-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  right: 25%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.9),
+    transparent
+  );
+}
+
+/* ================= HOVER ================= */
+.status-card:hover {
+  transform: translateY(-6px) scale(1.01);
+
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.12),
+    0 35px 90px rgba(0,0,0,0.12);
+}
+
+/* ================= TITLE ================= */
+.status-card h4 {
+  font-size: 19px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: 0.4px;
+}
+
+/* ================= ROWS ================= */
+.status-card p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin: 0;
+  padding: 6px 4px;
+
+  font-size: 16px;
+  color: #64748b;
+  font-weight: 500;
+
+  border-radius: 8px;
+  transition: all 0.25s ease;
+}
+
+/* row hover */
+.status-card p:hover {
+  background: rgba(255,255,255,0.4);
+  transform: translateX(4px);
+}
+
+/* ================= VALUES ================= */
+.status-card b {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+
+  transition: 0.25s ease;
+}
+
+/* value hover */
+.status-card p:hover b {
+  transform: scale(1.06);
+}
+
+/* ================= DIVIDER ================= */
+.status-card p:last-child {
+  margin-top: 14px;
+  padding-top: 14px;
+
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+/* ================= WNI ================= */
+#wni {
+  font-size: 32px;
+  font-weight: 700;
+
+  background: linear-gradient(135deg, #10b981, #34d399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  letter-spacing: 1.2px;
+  transition: all 0.3s ease;
+}
+
+/* WNI hover glow */
+.status-card:hover #wni {
+  text-shadow:
+    0 0 8px rgba(16,185,129,0.35),
+    0 0 18px rgba(16,185,129,0.2);
+}
+
+
+
+/* ================= SENSOR GRID ================= */
+.sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+/* SENSOR CARD */
+.sensor-card {
+  padding: 32px;
+  border-radius: 24px;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+/* HOVER LIFT */
+.sensor-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+}
+
+.sensor-card h3 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+
+.sensor-card p {
+  opacity: 0.6;
+  font-size: 14px;
+}
+
+/* ================= CONTROL PANEL ================= */
+.control-panel {
+  background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+  padding: 30px;
+  border-radius: 24px;
+  margin-top: var(--space-xl);
+}
+
+/* ================= BUTTONS ================= */
+.btn-green {
+  background: linear-gradient(135deg, #22c55e, #166534);
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 14px;
+  margin-right: 12px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.btn-green:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(34,197,94,0.4);
+}
+
+/* RED BUTTON */
+.btn-red {
+  background: linear-gradient(135deg, #ef4444, #7f1d1d);
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 14px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.btn-red:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(239,68,68,0.4);
+}
+
+/* ================= SELECT ================= */
+select {
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: none;
+  background: #f1f5f9;
+  font-size: 14px;
+}
+
+/* ================= WNI ================= */
+#wni {
+  font-size: 28px;
+  font-weight: 800;
+  transition: 0.3s;
+}
+
+/* ================= SMOOTH TRANSITIONS ================= */
+#aiSection, #manualSection {
+  transition: all 0.3s ease;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 900px) {
+
+  .control-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sensor-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+/* Moisture */
+.sensor-card:nth-child(1) {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+}
+
+/* Temperature */
+.sensor-card:nth-child(2) {
+  background: linear-gradient(135deg, #fff7ed, #fed7aa);
+}
+
+/* Humidity */
+.sensor-card:nth-child(3) {
+  background: linear-gradient(135deg, #eff6ff, #bfdbfe);
+}
+
+
+</style>
+
+<div class="container-fluid mt-3">
+
+  <!-- TOP GRID -->
+  <div class="control-grid">
+
+    <!-- MODE SECTION -->
+    <div class="mode-section">
+
+      <div class="mode-card active" id="aiCard" onclick="setMode('AI')">
+        <div class="mode-content">
+          <div class="title">🤖 AI MODE</div>
+          <div class="desc">Auto irrigation (WNI)</div>
+        </div>
+      </div>
+
+      <div class="mode-card" id="manualCard" onclick="setMode('MANUAL')">
+        <div class="mode-content">
+          <div class="title">🖐️ MANUAL MODE</div>
+          <div class="desc">Direct pump control</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- STATUS -->
+    <div class="status-card glass">
+      <h4>System Status</h4>
+      <p>Mode: <b id="modeText">--</b></p>
+      <p>Crop: <b id="cropText">--</b></p>
+      <p>WNI: <b id="wni">--</b></p>
+    </div>
+
+  </div> <!-- ✅ GRID CLOSED HERE -->
+
+
+  <!-- SENSOR CARDS (OUTSIDE GRID) -->
+  <div class="sensor-grid mt-4">
+
+    <div class="sensor-card glass">
+      🌱
+      <h3 id="moisture">--%</h3>
+      <p>Moisture</p>
+    </div>
+
+    <div class="sensor-card glass">
+      🌡
+      <h3 id="temp">--°C</h3>
+      <p>Temperature</p>
+    </div>
+
+    <div class="sensor-card glass">
+      💧
+      <h3 id="humidity">--%</h3>
+      <p>Humidity</p>
+    </div>
+
+  </div>
+
+
+  <!-- CONTROL PANEL -->
+  <div class="control-panel glass mt-4">
+
+    <!-- AI -->
+    <div id="aiSection">
+      <h4>Select Crop</h4>
+
+      <select class="form-select w-auto" onchange="setCrop(this.value)">
+        <option value="">Select Crop</option>
+        <option value="wheat">Wheat</option>
+        <option value="rice">Rice</option>
+        <option value="cotton">Cotton</option>
+        <option value="sugarcane">Sugarcane</option>
+        <option value="maize">Maize</option>
+      </select>
+    </div>
+
+    <!-- MANUAL -->
+    <div id="manualSection">
+      <button onclick="pump(1)" class="btn-green">Pump ON</button>
+      <button onclick="pump(0)" class="btn-red">Pump OFF</button>
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+let currentMode = localStorage.getItem("mode") || "MANUAL";
+let savedCrop = localStorage.getItem("crop");
+
+
+// Apply saved mode
+updateUI(currentMode);
+
+// Apply saved crop
+if(savedCrop){
+  fetch('/set_crop',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({crop: savedCrop})
+  });
+
+  // also update dropdown if exists
+  const select = document.querySelector("select");
+  if(select){
+    select.value = savedCrop;
+  }
+}
+
+
+// Save mode
+function setMode(mode){
+  localStorage.setItem("mode", mode);   // 🔥 save
+
+  fetch('/set_mode',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({mode})
+  }).then(()=>updateUI(mode));
+}
+
+function setCrop(crop){
+  localStorage.setItem("crop", crop);   // 🔥 save
+
+  fetch('/set_crop',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({crop})
+  });
+}
+function pump(state){
+  fetch('/pump_control',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({pump:state})
+  });
+}
+
+
+
+function updateWNIColor(value){
+  const wniEl = document.getElementById("wni");
+
+  if(value < 0.4){
+    wniEl.style.color = "#16a34a"; // green
+  } else if(value < 0.7){
+    wniEl.style.color = "#f59e0b"; // orange
+  } else {
+    wniEl.style.color = "#ef4444"; // red
+  }
+}
+
+
+
+
+function updateUI(mode){
+  document.getElementById("modeText").innerText = mode;
+
+  document.getElementById("aiSection").style.display =
+    mode === "AI" ? "block" : "none";
+
+  document.getElementById("manualSection").style.display =
+    mode === "MANUAL" ? "block" : "none";
+
+  document.getElementById("aiCard").classList.toggle("active", mode==="AI");
+  document.getElementById("manualCard").classList.toggle("active", mode==="MANUAL");
+}
+
+function refresh(){
+  fetch('/api/sensors')
+  .then(res=>res.json())
+  .then(data=>{
+
+    document.getElementById("moisture").innerText = data.moisture + "%";
+    document.getElementById("temp").innerText = data.temp + "°C";
+    document.getElementById("humidity").innerText = data.humidity + "%";
+
+    document.getElementById("cropText").innerText = data.crop || "--";
+
+    if(data.wni !== null){
+      document.getElementById("wni").innerText = data.wni;
+      updateWNIColor(data.wni);
+    }
+
+    updateUI(data.mode);
+  });
+}
+
+refresh(); // ✅ immediate load
+
+setInterval(refresh, 3000);
+updateUI(currentMode);
+
+
+
+
+
+</script>
+
+{% endblock %}

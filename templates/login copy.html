@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Crescera Login</title>
+ <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+  <style>
+    :root {
+      --mint-bg: #eaf7ee;
+      --accent: #1aa34a;
+      --muted: #6b6f72;
+      --black: #0b0b0b;
+      --error-bg: #fdecea;
+      --error-text: #b00020;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      height: 100vh;
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--mint-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-container {
+      width: 58vw;
+      height: 90vh;
+      border-radius: 28px;
+      display: flex;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(14, 20, 22, 0.12);
+      background: #fff;
+    }
+
+    .left {
+      width: 48%;
+      padding: 64px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #0f5132;
+      font-size: 16px;
+    }
+
+    .brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 32px 0 6px 0;
+      font-size: 32px;
+      color: #0b1113;
+    }
+
+    p.lead {
+      margin: 0 0 24px 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .error-box {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #f5c2c7;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      animation: slideDown 0.4s ease;
+    }
+
+    .error-box.show { display: flex; }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      margin-top: 20px;
+    }
+
+    .input-group {
+      position: relative;
+      width: 100%;
+    }
+
+    .input-group input {
+      width: 100%;
+      border: none;
+      border-bottom: 2px solid rgba(0, 0, 0, 0.5);
+      background: transparent;
+      font-size: 15px;
+      padding: 12px 0 8px 30px;
+      outline: none;
+      color: #0b1113;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus { border-color: var(--accent); }
+
+    .input-group label {
+      position: absolute;
+      top: 12px;
+      left: 30px;
+      color: #8f9890;
+      font-size: 15px;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: -8px;
+      font-size: 12px;
+      color: var(--accent);
+      background: #fff;
+      padding: 0 4px;
+    }
+
+    .input-group .input-icon {
+      position: absolute;
+      top: 12px;
+      left: 0;
+      font-size: 15px;
+      color: #6f7570;
+      transition: color 0.3s ease;
+    }
+
+    .input-group input:focus ~ .input-icon { color: var(--accent); }
+
+    .forgot {
+      text-align: right;
+      font-size: 13px;
+      margin-top: -10px;
+    }
+
+    .forgot a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    button {
+      margin-top: 10px;
+      height: 46px;
+      border-radius: 10px;
+      background: #000;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      transition: all 0.25s ease;
+    }
+
+    button:hover { transform: translateY(-2px); opacity: 0.9; }
+
+    .create-account {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .create-account a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .right {
+      position: relative;
+      width: 52%;
+      background: #eaf7ee;
+      overflow: hidden;
+    }
+
+    .right::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("{{ url_for('static', filename='img/img11_blur.jpg') }}") center / cover no-repeat;
+      filter: blur(10px);
+      transform: scale(1.1);
+    }
+
+    .right::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("{{ url_for('static', filename='img/img11.jpg') }}") center / cover no-repeat;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .right.loaded::after { opacity: 1; }
+
+    @media (max-width: 980px) {
+      .login-container { flex-direction: column; height: auto; max-width: 720px; }
+      .left, .right { width: 100%; }
+      .right { height: 260px; }
+    }
+
+    .tagline-container {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-family: "Poppins", sans-serif;
+  margin: 20px 0;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(135deg, #7ed957, #4caf50);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 1rem;
+  box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+}
+
+.tagline-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
+.tagline-text .brand-name {
+  font-size: 1.9rem;
+  font-weight: 600;
+  background: linear-gradient(90deg, #2e7d32, #66bb6a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+.tagline-text .brand-line {
+  font-size: 1rem;
+  color: #4f4f4f;
+  margin: 4px 0 0 0;
+  font-weight: 400;
+}
+/* 🌱 Seedling icon replacing dot */
+.seedling-icon {
+  color: #00c48c;
+  font-size: 1.4rem;
+  margin-right: 7px;
+  animation: seedlingSway 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 180, 0.4));
+  transition: transform 0.3s ease;
+  cursor: default;
+  margin-top: 0.7rem;
+}
+
+/* Optional hover effect (gentle tilt) */
+.seedling-icon:hover {
+  transform: rotate(-10deg) scale(1.05);
+  filter: drop-shadow(0 0 10px rgba(0, 255, 180, 0.6));
+}
+
+/* 🌿 Gentle sway animation */
+@keyframes seedlingSway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+
+
+
+
+
+body {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+body.fade-in {
+  opacity: 1;
+}
+
+
+/* 👁 Password toggle icon */
+.toggle-password {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  font-size: 15px;
+  color: #6f7570;
+  cursor: pointer;
+  transition: color 0.25s ease, transform 0.25s ease;
+  margin-right: 0.8rem;
+}
+
+/* Hover */
+.toggle-password:hover {
+  color: var(--accent);
+  transform: scale(1.1);
+}
+
+/* When password visible */
+.toggle-password.active {
+  color: var(--accent);
+}
+
+  </style>
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("fade-in");
+});
+
+</script>
+
+
+  <script src="https://kit.fontawesome.com/a2e0c6ad0b.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+  <div class="login-container">
+    <div class="left">
+      <div class="brand">
+        <div class="tagline-container">
+          <i class="fas fa-seedling seedling-icon"></i>
+          <div class="tagline-text">
+            <h1 class="brand-name">Crescera</h1>
+            <p class="brand-line">where the wisdom of nature 🍃 meets the mind of AI 💫.</p>
+          </div>
+        </div>
+      </div>
+
+      <h1>Welcome Back 🌾</h1>
+      <p class="lead">Sign in to your smart farming dashboard and manage irrigation with the power of AI.</p>
+
+      {% if error %}
+      <div id="errorBox" class="error-box show">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <form id="loginForm" action="/login" method="POST">
+        <div class="input-group">
+          <input type="email" name="email" id="email" required placeholder=" ">
+          <label for="email">Email Address</label>
+          <i class="fas fa-envelope input-icon"></i>
+        </div>
+
+        <div class="input-group">
+          <input type="password" name="password" id="password" required placeholder=" ">
+          <label for="password">Password</label>
+          <i class="fas fa-lock input-icon"></i>
+          <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+        </div>
+
+        <div class="forgot">
+          <a href="/forgot-password">Forgot your password?</a>
+        </div>
+
+        <button type="submit">Sign In 🌱</button>
+      </form>
+
+      <div class="create-account">
+        Don’t have an account? <a href="/register">Create one</a>
+      </div>
+    </div>
+
+    <div class="right" id="imagePanel"></div>
+  </div>
+
+  <script>
+    // Smooth image fade-in
+    window.addEventListener("load", () => {
+      const rightPanel = document.getElementById("imagePanel");
+      const img = new Image();
+      img.src = "{{ url_for('static', filename='img/img11.jpg') }}";
+      img.onload = () => rightPanel.classList.add("loaded");
+    });
+
+
+    
+  </script>
+
+  <script>
+  const togglePassword = document.getElementById("togglePassword");
+  const passwordInput = document.getElementById("password");
+
+  togglePassword.addEventListener("click", () => {
+    const isPassword = passwordInput.type === "password";
+
+    passwordInput.type = isPassword ? "text" : "password";
+    togglePassword.classList.toggle("fa-eye");
+    togglePassword.classList.toggle("fa-eye-slash");
+    togglePassword.classList.toggle("active");
+  });
+</script>
+</body>
+</html>

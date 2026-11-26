@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crescera – Smart Irrigation Dashboard</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main: #f8f6f3;
+      --panel-bg: #ffffff;
+      --accent: #e3af00;
+      --text-dark: #2e2e2e;
+      --text-muted: #777;
+      --radius: 22px;
+      --shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+
+    html, body {
+  overflow-x: hidden;/* ✅ prevents horizontal scroll entirely */
+}
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg-main);
+      margin: 0;
+      display: flex;
+      color: var(--text-dark);
+      height: 100vh;
+      overflow: hidden;
+      
+    }
+ 
+
+    /* === SIDEBAR === */
+    .sidebar {
+      width: 85px;
+      background: linear-gradient(200deg, #ffffff 0%, #f7f5f1 100%);
+      border-right: 1px solid #e0ddd8;
+      border-radius: 40px;
+      box-shadow:
+        inset 0 0 8px rgba(255, 255, 255, 0.4),
+        8px 0 18px rgba(0, 0, 0, 0.08);
+      margin: 1.5rem 1rem;
+      padding: 1.2rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: calc(83vh);
+      position: sticky;
+      top: 1.2rem;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #bbb transparent;
+      backdrop-filter: blur(12px);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .sidebar:hover {
+      box-shadow:
+        inset 0 0 8px rgba(255, 255, 255, 0.5),
+        12px 0 25px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #bbb;
+      border-radius: 4px;
+    }
+
+    .sidebar .top-icons,
+    .sidebar .bottom-icons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .sidebar .logo {
+      width: 48px;
+      height: 48px;
+      background: #1c1d1f;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 1.1rem;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+      margin-bottom: 0.8rem;
+    }
+
+    .sidebar a {
+      color: #555;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      text-decoration: none;
+      background: transparent;
+      position: relative;
+    }
+
+    .sidebar a::after {
+      content: attr(data-title);
+      position: absolute;
+      left: 65px;
+      background: #1c1d1f;
+      color: white;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%) scale(0.95);
+      top: 50%;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .sidebar a:hover::after {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .sidebar a:hover {
+      background: rgba(245, 185, 58, 0.18);
+      transform: scale(1.08);
+      color: #000;
+    }
+
+    .sidebar a.active {
+      background: #1b1d1f;
+      color: var(--accent);
+      transform: scale(1.12);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    /* === MAIN WRAPPER === */
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow: visible;   /* ✅ REQUIRED for canvas */
+}
+
+    /* === TOPBAR === */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-bg);
+      border-radius: var(--radius);
+      padding: 1rem 2rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 1rem;
+      margin: 1rem 1.5rem 0;
+      z-index: 100;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .breadcrumbs span {
+      color: var(--text-muted);
+    }
+
+    .breadcrumbs i {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    .date-time {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      background: var(--bg-main);
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .topbar .user img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    /* === PROFILE POPUP === */
+    .profile-popup {
+      position: absolute;
+      top: 60px;
+      right: 0;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      border-radius: 16px;
+      width: 240px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .profile-popup.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .profile-header {
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .profile-header img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin-bottom: 0.5rem;
+    }
+
+    .profile-header h5 {
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .profile-header p {
+      color: #777;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+
+    .profile-actions {
+      display: flex;
+      flex-direction: column;
+      padding: 0.5rem 1rem;
+    }
+
+    .profile-actions a {
+      color: #444;
+      text-decoration: none;
+      padding: 0.6rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      border-radius: 10px;
+    }
+
+    .profile-actions a:hover {
+      background: rgba(227,175,0,0.1);
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 3rem 2rem;
+      scroll-behavior: smooth;
+    }
+
+    /*footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 1rem 0;
+      margin-top: 2rem;
+    }*/
+
+
+
+    /* === ANIMATIONS === */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      body { flex-direction: column; height: auto; overflow-y: auto; }
+
+      .sidebar {
+        flex-direction: row;
+        width: auto;
+        height: auto;
+        border-radius: 0 0 24px 24px;
+        margin: 0;
+        padding: 0.8rem 1rem;
+        justify-content: space-around;
+        position: sticky;
+        top: 0;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+      }
+
+      .main-wrapper { height: auto; overflow-y: visible; }
+      .topbar { position: sticky; top: 0; margin: 0; border-radius: 0; }
+      .main-content { padding: 1.2rem; }
+    }
+
+    
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="top-icons">
+      <div class="logo"><i class="fas fa-seedling"></i></div>
+      <a href="{{ url_for('home') }}" data-title="Home" class="{% if active_page=='home' %}active{% endif %}"><i class="fas fa-home"></i></a>
+      <a href="{{ url_for('dashboard') }}" data-title="Dashboard" class="{% if active_page=='dashboard' %}active{% endif %}"><i class="fas fa-chart-bar"></i></a>
+      <a href="{{ url_for('ai_mode') }}" data-title="AI Mode" class="{% if active_page=='ai_mode' %}active{% endif %}"><i class="fas fa-robot"></i></a>
+      <a href="{{ url_for('manual_mode') }}" data-title="Manual Mode" class="{% if active_page=='manual_mode' %}active{% endif %}"><i class="fas fa-hand-paper"></i></a>
+      <a href="{{ url_for('image') }}" data-title="Image Upload" class="{% if active_page=='image' %}active{% endif %}"><i class="fas fa-file-image"></i></a>
+      <!--<a href="{{ url_for('sensor') }}" data-title="Disease Forecast" class="{% if active_page=='sensor' %}active{% endif %}"><i class="fas fa-stethoscope"></i></a>-->
+
+    </div>
+
+   <div class="bottom-icons">
+  <!-- 💡 How It Works Icon -->
+  <a href="{{ url_for('how_it_works') }}" data-title="How It Works" class="{% if active_page=='how_it_works' %}active{% endif %}">
+    <i class="fas fa-lightbulb"></i>
+  </a>
+      <a href="{{ url_for('logout') }}" data-title="Logout" class="{% if active_page=='logout' %}active{% endif %}"><i class="fas fa-sign-out-alt"></i></a>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="breadcrumbs">
+        <i class="fas fa-map-marker-alt"></i>
+        <span id="breadcrumb">Home</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="date-time" id="date-time"></div>
+        <div class="user">
+          <img src="{{ url_for('static', filename='img/undraw_profile.svg') }}" alt="Profile" id="profile-btn">
+          <div class="profile-popup" id="profile-popup">
+            <div class="profile-header">
+              <img src="{{ url_for('static', filename='img/undraw_profile.svg') }}" alt="User">
+              <h5>{{ name if name else 'John Doe' }}</h5>
+              <p>{{ session.get('email', 'user@example.com') }}</p>
+            </div>
+            <hr>
+            <div class="profile-actions">
+              <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      {% block content %}{% endblock %}
+      
+    </main>
+  {% include 'footer.html' %}
+  </div>
+
+  <script>
+    // Smooth transition between pages
+    document.querySelectorAll('.sidebar a').forEach(link => {
+      link.addEventListener('click', e => {
+        if (!link.classList.contains('active')) {
+          e.preventDefault();
+          document.body.style.opacity = '0';
+          setTimeout(() => { window.location = link.href; }, 300);
+        }
+      });
+    });
+
+    // Real-time date and time
+    function updateDateTime() {
+      const dt = new Date();
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      document.getElementById("date-time").innerText =
+        `${dt.toLocaleDateString('en-US', options)} | ${dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // Breadcrumb highlight
+    const activeLink = document.querySelector('.sidebar a.active');
+    if (activeLink) {
+      document.getElementById('breadcrumb').innerText = activeLink.dataset.title;
+    }
+
+    // Profile popup toggle
+    const profileBtn = document.getElementById('profile-btn');
+    const profilePopup = document.getElementById('profile-popup');
+    if (profileBtn && profilePopup) {
+      profileBtn.addEventListener('click', () => {
+        profilePopup.classList.toggle('active');
+      });
+      document.addEventListener('click', (e) => {
+        if (!profilePopup.contains(e.target) && !profileBtn.contains(e.target)) {
+          profilePopup.classList.remove('active');
+        }
+      });
+    }
+
+ 
+ 
+</script>
+
+
+</body>
+</html>

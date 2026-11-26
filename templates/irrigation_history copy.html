@@ -1,0 +1,584 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+{% set current_moisture = current_moisture | default("--") %}
+{% set pump_status = pump_status | default("OFF") %}
+{% set last_irrigation = last_irrigation | default("—") %}
+{% set last_mode = last_mode | default(current_mode) %}
+{% set runtime_today = runtime_today | default("—") %}
+{% set ai_insight = ai_insight | default(None) %}
+
+
+<style>
+
+.main-content {
+  max-width: none;
+  margin: 0;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+/* ================= DASHBOARD GRID ================= */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.2rem;
+  margin-bottom: 2.8rem;
+  max-width: 1250px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+
+/* KPI Cards */
+/* KPI Cards – pastel & floating */
+.kpi-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 1.8rem;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card {
+  text-align: left;
+  min-height: 170px;        /* ⬅ taller cards */
+  padding: 2.4rem;          /* ⬅ more internal space */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kpi-card h5 {
+  font-size: 0.85rem;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.kpi-card h2 {
+  margin-top: 0.8rem;
+  font-size: 2.6rem;   /* ⬅ stronger visual anchor */
+  font-weight: 800;
+  color: #111827;
+}
+
+/* Pastel gradients like screenshot */
+.kpi-purple { background: linear-gradient(135deg,#f5f4ff,#f1efff); }
+.kpi-blue   { background: linear-gradient(135deg,#f0f9ff,#e8f6ff); }
+.kpi-green  { background: linear-gradient(135deg,#ecfdf5,#e7faf2); }
+.kpi-gold   { background: linear-gradient(135deg,#fffbeb,#fff7db); }
+
+/* Remove ::after overlay completely */
+.kpi-card::after { display: none; }
+
+/* ================= LOWER GRID ================= */
+
+.lower-grid {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: 1.8rem;
+}
+.lower-grid > div {
+  min-height: 320px;
+}
+
+/* Activity Card */
+.activity-card {
+  background: linear-gradient(135deg, #6f63ff, #8b7bff);
+  border-radius: 28px;
+  padding: 2rem;
+  color: #fff;
+  box-shadow: 0 25px 60px rgba(111,99,255,0.35);
+}
+
+.activity-card h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.activity-card p {
+  margin-top: 0.3rem;
+}
+
+.activity-card * {
+  user-select: none;
+}
+
+.fake-chart {
+  margin-top: 1.6rem;
+  height: 200px;
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.35),
+    rgba(255,255,255,0.15)
+  );
+}
+
+/* Side Info */
+.info-card {
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 2rem;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.06);
+}
+
+.info-card h4 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.info-card li {
+  margin-bottom: 0.9rem;
+  font-size: 0.95rem;
+  color: #374151;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-card li strong {
+  color: #111827;
+  font-weight: 700;
+}
+
+/* ================= TABLE ================= */
+
+.history-card {
+  margin-top: 2.5rem;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 2rem;
+  box-shadow: 0 20px 45px rgba(0,0,0,0.06);
+}
+
+.history-card h4 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.history-card th {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  font-weight: 700;
+  padding-bottom: 0.8rem;
+}
+
+.history-card td {
+  padding: 0.6rem 0;
+  border-bottom: none;
+  font-size: 0.9rem;
+}
+
+.history-card table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 14px;
+}
+
+.history-card thead {
+  display: none;
+}
+
+.history-card tr {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 0.8fr 1fr;
+  align-items: center;
+}
+
+
+.history-card tbody tr {
+  border-bottom: 1px solid #eef2f7;
+  padding-bottom: 0.4rem;
+}
+
+.badge-on {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.badge-off {
+  color: #ef4444;
+  font-weight: 800;
+}
+
+/* ================= RESPONSIVE ================= */
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .lower-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.lower-grid {
+  align-items: stretch;
+}
+
+/* ================= DUAL HISTORY ================= */
+
+.dual-history {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.8rem;
+  margin-top: 2.5rem;
+}
+
+.history-card h5 {
+  font-size: 0.9rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+/* Manual table layout */
+.manual-table tr {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr 0.8fr 1fr;
+  align-items: center;
+}
+
+/* AI table layout */
+.ai-table tr {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.8fr 1fr 2fr;
+  align-items: center;
+}
+
+/* Column label row */
+.table-head {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #9ca3af;
+  padding-bottom: 0.6rem;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .dual-history {
+    grid-template-columns: 1fr;
+  }
+}
+.table-head td {
+  white-space: nowrap;
+}
+
+.ai-table td:last-child {
+  color: #4b5563;
+  line-height: 1.35;
+}
+
+
+/* ================= ACTIVITY OVERVIEW CONTENT ================= */
+
+.activity-content {
+  margin-top: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+/* Summary grid */
+.activity-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.activity-summary .label {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.activity-summary .value {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-top: 0.2rem;
+}
+
+.activity-summary div {
+  background: rgba(255,255,255,0.15);
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+}
+
+.activity-summary .value {
+  font-size: 1.05rem;
+}
+
+/* AI Insight */
+.activity-insight {
+  background: rgba(255,255,255,0.18);
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+
+
+/* Mode Split */
+.mode-split {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 40px;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.mode-row.active {
+  font-weight: 700;
+}
+
+.mode-row.active .bar {
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
+}
+
+.bar {
+  height: 8px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 20px;
+}
+
+.fill.manual {
+  background: #38bdf8;
+}
+
+.fill.ai {
+  background: #c4b5fd;
+}
+
+</style>
+
+<!-- ================= KPI ROW ================= -->
+
+<div class="dashboard-grid">
+  <div class="kpi-card kpi-purple">
+    <h5>Total Operations</h5>
+    <h2>{{ total_ops }}</h2>
+  </div>
+
+  <div class="kpi-card kpi-blue">
+    <h5>Manual Mode</h5>
+    <h2>{{ manual_ops }}</h2>
+  </div>
+
+  <div class="kpi-card kpi-green">
+    <h5>AI Mode</h5>
+    <h2>{{ ai_ops }}</h2>
+  </div>
+</div>
+
+
+<!-- ================= LOWER GRID ================= -->
+
+<div class="lower-grid">
+
+  <div class="activity-card">
+    <h4>Activity Overview</h4>
+<p style="opacity:.7;font-size:.85rem;">
+  Real-time summary of today’s irrigation activity
+</p>
+
+    <div class="activity-content">
+
+  <!-- ===== SUMMARY ===== -->
+  <div class="activity-summary">
+    <div>
+      <span class="label">Last Irrigation</span>
+      <span class="value">{{ last_irrigation or "—" }}</span>
+    </div>
+    <div>
+      <span class="label">Mode Used</span>
+      <span class="value">{{ last_mode or current_mode }}</span>
+    </div>
+    <div>
+      <span class="label">Manual Runtime Today</span>
+      <span class="value">{{ runtime_today or "—" }}</span>
+    </div>
+    <div>
+      <span class="label">AI Decisions Today</span>
+      <span class="value">{{ ai_ops }}</span>
+    </div>
+  </div>
+
+  <!-- ===== AI INSIGHT ===== -->
+ <div class="activity-insight">
+  {% if current_mode == "AI" %}
+    AI is actively monitoring soil moisture and making irrigation decisions automatically.
+  {% else %}
+    Manual irrigation was used today. Switch to AI mode to automate water management.
+  {% endif %}
+</div>
+
+  <!-- ===== MODE SPLIT ===== -->
+  <div class="mode-split">
+    <div class="mode-row {% if current_mode == 'MANUAL' %}active{% endif %}">
+      <span>Manual Ops</span>
+      <div class="bar" aria-label="Manual operations percentage">
+        <div class="fill manual" style="width: {{ [manual_pct, 100]|min if manual_pct is not none else 60 }}%"></div>
+      </div>
+      <span>{{ manual_pct or 60 }}%</span>
+    </div>
+
+    <div class="mode-row {% if current_mode == 'AI' %}active{% endif %}">
+      <span>AI Ops</span>
+      <div class="bar" aria-label="AI operations percentage">
+        <div class="fill ai" style="width: {{ [ai_pct, 100]|min if ai_pct is not none else 40 }}%"></div>
+      </div>
+      <span>{{ ai_pct or 40 }}%</span>
+    </div>
+  </div>
+
+</div>
+
+
+  </div>
+
+  <div class="info-card">
+    <h4>System Status</h4>
+      <ul>
+
+  <!-- MODE -->
+  <li>
+    <strong>Mode</strong>
+    <span>{{ current_mode }}</span>
+  </li>
+
+  <!-- MANUAL MODE -->
+  {% if current_mode == "MANUAL" %}
+    <li>
+      <strong>Soil Moisture</strong>
+      <span>
+        {{ current_moisture if current_moisture is not none else "--" }}%
+      </span>
+    </li>
+
+    <li>
+      <strong>Pump Status</strong>
+      <span class="{{ 'badge-on' if pump_status == 'ON' else 'badge-off' }}">
+        {{ pump_status }}
+      </span>
+    </li>
+  {% endif %}
+
+  <!-- AI MODE -->
+  {% if current_mode == "AI" %}
+    <li>
+      <strong>Crop</strong>
+      <span>{{ current_crop or "Not selected" }}</span>
+    </li>
+
+    <li>
+      <strong>Pump Status</strong>
+      <span class="{{ 'badge-on' if pump_status == 'ON' else 'badge-off' }}">
+        {{ pump_status }}
+      </span>
+    </li>
+
+    <li>
+      <strong>Soil Moisture</strong>
+      <span>
+        {{ current_moisture if current_moisture is not none else "--" }}%
+      </span>
+    </li>
+  {% endif %}
+
+</ul>
+  </div>
+
+</div>
+
+<!-- ================= HISTORY ================= -->
+
+<div class="dual-history">
+
+  <!-- ========== MANUAL HISTORY ========== -->
+  <div class="history-card">
+    <h5>Manual Irrigation History</h5>
+
+    <table class="manual-table">
+      <tbody>
+
+        <!-- Header -->
+        <tr class="table-head">
+          <td>Start</td>
+          <td>End</td>
+          <td>Duration</td>
+          <td>User</td>
+        </tr>
+
+        {% for r in manual_records[:6] %}
+        <tr>
+          <td>{{ r.start_time }}</td>
+          <td>{{ r.end_time }}</td>
+          <td>{{ r.duration }}</td>
+          <td>{{ r.user }}</td>
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========== AI HISTORY ========== -->
+  <div class="history-card">
+    <h5>AI Irrigation Decisions</h5>
+
+    <table class="ai-table">
+      <tbody>
+
+        <!-- Header -->
+        <tr class="table-head">
+          <td>Time</td>
+          <td>Crop</td>
+          <td>Pump</td>
+          <td>Moisture</td>
+          <td>Reason</td>
+        </tr>
+
+        {% for r in ai_records[:6] %}
+        <tr>
+          <td>{{ r.time }}</td>
+          <td>{{ r.crop }}</td>
+          <td class="{{ 'badge-on' if r.pump_state=='ON' else 'badge-off' }}">
+            {{ r.pump_state }}
+          </td>
+          <td>{{ r.moisture }}%</td>
+          <td>{{ r.reason }}</td>
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}
